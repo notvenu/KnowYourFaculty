@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 import { RATING_LABELS } from "../../lib/ratingConfig.js";
 import { censorReviewText } from "../../lib/reviewFilter.js";

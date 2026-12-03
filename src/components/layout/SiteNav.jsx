@@ -1,6 +1,7 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link, NavLink } from "../ui/Link.jsx";
 import { useState, useEffect, useRef } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import {
   faHome,
   faChalkboardUser,
@@ -111,7 +112,7 @@ export default function SiteNav({
 
   return (
     <>
-      <header className="glass-panel sticky top-0 z-40 border-b border-(--line)">
+      <header style={{ viewTransitionName: "site-nav" }} className="glass-panel sticky top-0 z-40 border-b border-(--line)">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link
             to="/"

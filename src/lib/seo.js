@@ -5,7 +5,14 @@
 import clientConfig from "../config/client.js";
 import { getCloudinaryImageUrl } from "./cloudinary/shared.js";
 import { getTierFromRating, TIER_SYSTEM } from "./ratingConfig.js";
-import { aboutFaqs, faqs, INSTITUTION, SITE_ALIASES, SITE_NAME } from "../data/siteContent.js";
+import {
+  aboutFaqs,
+  faqs,
+  INSTITUTION,
+  SITE_ALIASES,
+  SITE_NAME,
+  tierScale,
+} from "../data/siteContent.js";
 
 const DEFAULT_SITE_URL = "https://knowyourfaculty.vercel.app";
 
@@ -307,39 +314,167 @@ export function departmentSeo(name, faculty = []) {
 
 const scoreText = (value) => (Number.isFinite(value) ? value.toFixed(1) : null);
 
-/** `summary` = { totalRatings, overallAverage, sectionAverages: {theory, lab, ecs} } (any part may be missing). */
+const TITLE_PREFIX = /^(?:(?:dr|prof|professor|mr|mrs|ms|er)\b\s*\.?\s*)+/i;
+
+/** "Dr. Sachi Nandan Mohanty" -> "Sachi Nandan Mohanty": the form students type into search. */
+export const plainFacultyName = (name) =>
+  String(name || "").replace(TITLE_PREFIX, "").replace(/\s+/g, " ").trim() || String(name || "").trim();
+
+const withArticle = (word) => (/^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`);
+
+const splitList = (value, max = 12) =>
+  String(value || "")
+    .split(/[,;|\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, max);
+
+const tierOf = (average) => {
+  if (!Number.isFinite(average)) return null;
+  const label = TIER_SYSTEM[getTierFromRating(average)].label;
+  return { label, meaning: tierScale.find((t) => t.label === label)?.meaning || "" };
+};
+
+/**
+ * Short, quotable answers to the questions students (and AI assistants) ask about one professor.
+ * Built only from the profile and its rating summary, so the page, the FAQPage JSON-LD and the
+ * prerendered HTML always say the same thing. `summary` = { totalRatings, overallAverage,
+ * sectionAverages: {theory, lab, ecs}, averages: {fieldKey: mean} } (any part may be missing).
+ */
+export function facultyFaqs(faculty, summary = {}) {
+  const name = String(faculty.name || "This professor").trim();
+  const dept = String(faculty.department || "").trim();
+  const total = Number(summary.totalRatings) || 0;
+  const overall = Number(summary.overallAverage);
+  const sections = summary.sectionAverages || {};
+  const fields = summary.averages || {};
+  const tier = total > 0 ? tierOf(overall) : null;
+  const num = (value) => (Number.isFinite(Number(value)) && value !== null ? Number(value).toFixed(1) : null);
+  const students = `${total} anonymous VIT-AP student rating${total === 1 ? "" : "s"}`;
+  const faqs = [];
+
+  const role = [
+    faculty.designation ? withArticle(faculty.designation) : "a faculty member",
+    dept ? `in ${dept}` : "",
+    "at VIT-AP University",
+    faculty.subDepartment ? `(${faculty.subDepartment})` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const areas = splitList(faculty.researchArea, 6);
+  faqs.push({
+    q: `Who is ${name} at VIT-AP?`,
+    a: `${name} is ${role}.${areas.length ? ` Listed research areas: ${areas.join(", ")}.` : ""} KnowYourFaculty shows anonymous student ratings and reviews for ${name}.`,
+  });
+
+  if (tier) {
+    const attendance = num(fields.theoryAttendance);
+    faqs.push({
+      q: `Is ${name} strict or lenient?`,
+      a: `Students rate ${name} ${num(overall)}/5 overall, which is ${tier.label} (${tier.meaning}) on the Rod-God (1) to Loose-God (5) scale, based on ${students}.${attendance ? ` Attendance strictness is rated ${attendance}/5.` : ""}`,
+    });
+  } else {
+    faqs.push({
+      q: `Is ${name} strict or lenient?`,
+      a: `No student has rated ${name} yet, so there is no strictness score. Verified VIT-AP students can add the first anonymous rating on KnowYourFaculty.`,
+    });
+  }
+
+  const parts = [
+    ["Theory", sections.theory],
+    ["Lab", sections.lab],
+    ["ECS / Capstone / SDP", sections.ecs],
+  ].filter(([, value]) => num(value));
+  if (parts.length) {
+    faqs.push({
+      q: `How do students rate ${name} for theory, lab and ECS?`,
+      a: `${parts.map(([label, value]) => `${label} ${num(value)}/5`).join(", ")}. Each section is scored separately from 1 (Rod-God, strictest) to 5 (Loose-God, most lenient).`,
+    });
+  }
+
+  const quality = [
+    ["teaching experience", fields.theoryTeaching],
+    ["class quality", fields.theoryClass],
+    ["correction fairness", fields.theoryCorrection],
+  ].filter(([, value]) => num(value));
+  if (quality.length) {
+    faqs.push({
+      q: `Is ${name} a good teacher?`,
+      a: `On a 1 to 5 scale students rate ${name}'s ${quality.map(([label, value]) => `${label} ${num(value)}`).join(", ")}, from ${students}. Read the written reviews on this page for course-specific detail.`,
+    });
+  }
+
+  faqs.push({
+    q: `Where can I read reviews of ${name}?`,
+    a: `On this KnowYourFaculty page. Ratings and reviews of ${name} are public and anonymous, and only verified VIT-AP students can post. KnowYourFaculty is an independent student project, not affiliated with VIT-AP University.`,
+  });
+  return faqs;
+}
+
+/** `summary` = { totalRatings, overallAverage, sectionAverages: {theory, lab, ecs}, averages } (any part may be missing). */
 export function facultySeo(faculty, summary = {}) {
   const path = facultyPath(faculty);
   const name = String(faculty.name || "Faculty").trim();
+  const plainName = plainFacultyName(name);
   const dept = String(faculty.department || "").trim();
   const label = departmentLabel(dept);
   const total = Number(summary.totalRatings) || 0;
   const overall = Number(summary.overallAverage);
-  const tier = Number.isFinite(overall)
-    ? TIER_SYSTEM[getTierFromRating(overall)].label
-    : null;
+  const tier = total > 0 ? tierOf(overall) : null;
+  const rating = tier ? scoreText(overall) : null;
 
-  const who = [faculty.designation, dept].filter(Boolean).join(", ");
+  const who = [faculty.designation, label].filter(Boolean).join(", ");
+  const students = `${total} VIT-AP student${total === 1 ? "" : "s"}`;
+  const descriptionOptions = tier
+    ? [
+        `${name}${who ? `, ${who}` : ""}. Rated ${rating}/5 (${tier.label}) by ${students}. Strict or lenient? Theory, lab and ECS scores and reviews.`,
+        `${name}${label ? `, ${label}` : ""}. Rated ${rating}/5 (${tier.label}) by ${students}. Strict or lenient? Theory, lab and ECS scores.`,
+        `${name}: rated ${rating}/5 (${tier.label}) by ${students} at VIT-AP. Strict or lenient?`,
+      ]
+    : [
+        `${name}${who ? `, ${who}` : ""} at VIT-AP. Is ${plainName} strict or lenient? Anonymous student ratings for theory, lab and ECS.`,
+        `${name}${label ? `, ${label}` : ""} at VIT-AP. Strict or lenient? Anonymous theory, lab and ECS ratings.`,
+        `${name} at VIT-AP: strict or lenient? Anonymous student ratings.`,
+      ];
   const description = clip(
-    total > 0 && tier
-      ? `${name}${who ? `, ${who}` : ""}. Rated ${scoreText(overall)}/5 (${tier}) by ${total} VIT-AP student${total === 1 ? "" : "s"}. See theory, lab and ECS scores and reviews.`
-      : `${name}${who ? `, ${who}` : ""} at VIT-AP. Read anonymous student ratings for theory, lab and ECS, or be the first to rate.`,
+    descriptionOptions.find((option) => option.length <= 160) || descriptionOptions.at(-1),
     160,
   );
 
-  const researchAreas = String(faculty.researchArea || "")
-    .split(/[,;|\n]/)
-    .map((area) => area.trim())
-    .filter(Boolean)
-    .slice(0, 12);
+  const researchAreas = splitList(faculty.researchArea);
   const image = facultyPhotoUrl(faculty.photoFileId);
+  const faqs = facultyFaqs(faculty, summary);
+  const personId = `${absoluteUrl(path)}#person`;
+  const alternateName = [...new Set([plainName, `${plainName} VIT-AP`, `${plainName} VITAP`])].filter(
+    (alt) => alt !== name,
+  );
+  const ratingProps = [
+    ["Overall student rating (1 Rod-God to 5 Loose-God)", overall, true],
+    ["Theory rating", summary.sectionAverages?.theory],
+    ["Lab rating", summary.sectionAverages?.lab],
+    ["ECS rating", summary.sectionAverages?.ecs],
+  ]
+    .filter(([, value, always]) => (always ? tier : Number.isFinite(Number(value)) && value !== null))
+    .map(([propName, value]) => ({
+      "@type": "PropertyValue",
+      name: propName,
+      value: Number(value).toFixed(1),
+      minValue: 1,
+      maxValue: 5,
+    }));
+
+  // Brand last; the rating goes in the title when it fits, and the brand is dropped before the name is cut.
+  const titleOptions = [
+    tier && `${name}${label ? ` (${label})` : ""} VIT-AP Rating ${rating}/5 | ${SITE_NAME}`,
+    tier && `${name}${label ? ` (${label})` : ""} VIT-AP Rating ${rating}/5 & Reviews`,
+    `${name}${label ? ` (${label})` : ""} VIT-AP Reviews & Ratings | ${SITE_NAME}`,
+    `${name}${label ? ` (${label})` : ""} VIT-AP Reviews & Ratings`,
+    `${name} VIT-AP Reviews & Ratings`,
+  ].filter(Boolean);
+  const title = titleOptions.find((option) => option.length <= 65) || titleOptions.at(-1);
 
   return {
-    // Brand last, and dropped when the name is long enough to push the title past ~65 characters.
-    title: (() => {
-      const core = `${name}${label ? ` (${label})` : ""} VIT-AP Reviews & Ratings`;
-      return core.length + SITE_NAME.length + 3 <= 65 ? `${core} | ${SITE_NAME}` : core;
-    })(),
+    title,
     description,
     path,
     type: "profile",
@@ -349,21 +484,28 @@ export function facultySeo(faculty, summary = {}) {
         "@type": "ProfilePage",
         url: absoluteUrl(path),
         name: `${name}: reviews and ratings`,
+        description,
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
         ...(faculty.updatedAt ? { dateModified: faculty.updatedAt } : {}),
         mainEntity: {
           "@type": "Person",
-          "@id": `${absoluteUrl(path)}#person`,
+          "@id": personId,
           name,
+          ...(alternateName.length ? { alternateName } : {}),
           url: absoluteUrl(path),
+          description: faqs[0].a,
           ...(faculty.designation ? { jobTitle: faculty.designation } : {}),
           ...(image ? { image } : {}),
           ...(researchAreas.length ? { knowsAbout: researchAreas } : {}),
+          ...(ratingProps.length ? { additionalProperty: ratingProps } : {}),
           worksFor: {
             ...UNIVERSITY,
             ...(dept ? { department: { "@type": "Organization", name: dept } } : {}),
           },
         },
       },
+      faqPage(faqs),
       breadcrumb([
         HOME,
         DIRECTORY,

@@ -1,34 +1,16 @@
 import clientConfig from "../config/client.js";
 import { validateReviewText } from "../lib/reviewFilter.js";
+import {
+  buildRatingsSummary,
+  RATING_FIELDS,
+  SECTION_FIELDS,
+} from "../lib/ratingsSummary.js";
 import { supabase } from "../lib/supabase/client.js";
 import {
   normalizeRow,
   normalizeRows,
   throwIfSupabaseError,
 } from "../lib/supabase/helpers.js";
-
-const RATING_FIELDS = [
-  "theoryTeaching",
-  "theoryAttendance",
-  "theoryClass",
-  "theoryCorrection",
-  "labClass",
-  "labCorrection",
-  "labAttendance",
-  "ecsCapstoneSDPReview",
-  "ecsCapstoneSDPCorrection",
-];
-
-const SECTION_FIELDS = {
-  theory: [
-    "theoryTeaching",
-    "theoryAttendance",
-    "theoryClass",
-    "theoryCorrection",
-  ],
-  lab: ["labClass", "labCorrection", "labAttendance"],
-  ecs: ["ecsCapstoneSDPReview", "ecsCapstoneSDPCorrection"],
-};
 
 const REVIEW_BASE_COLUMNS = [
   "id",
@@ -107,10 +89,10 @@ class FacultyFeedbackService {
     try {
       storage.setItem(
         this.getPersistentKey(suffix),
-        JSON.stringify({
-          value,
-          expiresAt: Date.now() + ttlMs,
-        }),
+        JSON.stringify(
+          { value, expiresAt: Date.now() + ttlMs },
+          (_key, item) => (item instanceof Set ? [...item] : item),
+        ),
       );
     } catch {
       // ignore: best-effort
@@ -335,191 +317,8 @@ class FacultyFeedbackService {
   }
 
   async buildRatingsSummarySnapshot(actualLimit = 5000) {
-    const response = await this.listRows({
-      limitNum: actualLimit,
-    });
-    const ratingAgg = {};
-    const byFacultyTypeAgg = {};
-    const byFacultyCourseAgg = {};
-    const byFacultyCourseTypeAgg = {};
-    const courseLookup = {};
-    const facultyCounts = {};
-    const userSet = new Set();
-
-    const extractRatingStats = (row) => {
-      let scoreSum = 0;
-      let scoreCount = 0;
-      for (const field of RATING_FIELDS) {
-        const value = Number(row?.[field]);
-        if (Number.isFinite(value) && value >= 1 && value <= 5) {
-          scoreSum += value;
-          scoreCount += 1;
-        }
-      }
-      return { scoreSum, scoreCount };
-    };
-
-    const extractSectionStats = (row) => {
-      const stats = {};
-      for (const [sectionKey, fields] of Object.entries(SECTION_FIELDS)) {
-        let scoreSum = 0;
-        let scoreCount = 0;
-        for (const field of fields) {
-          const value = Number(row?.[field]);
-          if (Number.isFinite(value) && value >= 1 && value <= 5) {
-            scoreSum += value;
-            scoreCount += 1;
-          }
-        }
-        stats[sectionKey] = { scoreSum, scoreCount };
-      }
-      return stats;
-    };
-
-    for (const row of response.rows || []) {
-      const facultyId = String(row.facultyId || "").trim();
-      if (row.userId) userSet.add(String(row.userId));
-      if (facultyId) {
-        facultyCounts[facultyId] = (facultyCounts[facultyId] || 0) + 1;
-      }
-      if (!facultyId) continue;
-
-      const { scoreSum, scoreCount } = extractRatingStats(row);
-      const sectionStats = extractSectionStats(row);
-      if (scoreCount > 0) {
-        if (!ratingAgg[facultyId]) {
-          ratingAgg[facultyId] = { scoreSum: 0, scoreCount: 0, rowCount: 0 };
-        }
-        ratingAgg[facultyId].scoreSum += scoreSum;
-        ratingAgg[facultyId].scoreCount += scoreCount;
-        ratingAgg[facultyId].rowCount += 1;
-      }
-
-      for (const [sectionKey, stats] of Object.entries(sectionStats)) {
-        if (stats.scoreCount <= 0) continue;
-        if (!byFacultyTypeAgg[facultyId]) byFacultyTypeAgg[facultyId] = {};
-        if (!byFacultyTypeAgg[facultyId][sectionKey]) {
-          byFacultyTypeAgg[facultyId][sectionKey] = {
-            scoreSum: 0,
-            scoreCount: 0,
-            rowCount: 0,
-          };
-        }
-        byFacultyTypeAgg[facultyId][sectionKey].scoreSum += stats.scoreSum;
-        byFacultyTypeAgg[facultyId][sectionKey].scoreCount += stats.scoreCount;
-        byFacultyTypeAgg[facultyId][sectionKey].rowCount += 1;
-      }
-
-      const courseId = String(row.courseId || "").trim();
-      if (courseId) {
-        if (!courseLookup[courseId]) courseLookup[courseId] = new Set();
-        courseLookup[courseId].add(facultyId);
-
-        if (scoreCount > 0) {
-          if (!byFacultyCourseAgg[facultyId])
-            byFacultyCourseAgg[facultyId] = {};
-          if (!byFacultyCourseAgg[facultyId][courseId]) {
-            byFacultyCourseAgg[facultyId][courseId] = {
-              scoreSum: 0,
-              scoreCount: 0,
-              rowCount: 0,
-            };
-          }
-          byFacultyCourseAgg[facultyId][courseId].scoreSum += scoreSum;
-          byFacultyCourseAgg[facultyId][courseId].scoreCount += scoreCount;
-          byFacultyCourseAgg[facultyId][courseId].rowCount += 1;
-        }
-
-        for (const [sectionKey, stats] of Object.entries(sectionStats)) {
-          if (stats.scoreCount <= 0) continue;
-          if (!byFacultyCourseTypeAgg[facultyId])
-            byFacultyCourseTypeAgg[facultyId] = {};
-          if (!byFacultyCourseTypeAgg[facultyId][courseId]) {
-            byFacultyCourseTypeAgg[facultyId][courseId] = {};
-          }
-          if (!byFacultyCourseTypeAgg[facultyId][courseId][sectionKey]) {
-            byFacultyCourseTypeAgg[facultyId][courseId][sectionKey] = {
-              scoreSum: 0,
-              scoreCount: 0,
-              rowCount: 0,
-            };
-          }
-          byFacultyCourseTypeAgg[facultyId][courseId][sectionKey].scoreSum +=
-            stats.scoreSum;
-          byFacultyCourseTypeAgg[facultyId][courseId][sectionKey].scoreCount +=
-            stats.scoreCount;
-          byFacultyCourseTypeAgg[facultyId][courseId][sectionKey].rowCount += 1;
-        }
-      }
-    }
-
-    const ratings = {};
-    const counts = {};
-    const byFacultyCourse = {};
-    const byFacultyType = {};
-    const byFacultyCourseType = {};
-
-    for (const [fid, item] of Object.entries(ratingAgg)) {
-      ratings[fid] =
-        item.scoreCount > 0
-          ? Number((item.scoreSum / item.scoreCount).toFixed(2))
-          : null;
-      counts[fid] = item.rowCount || 0;
-    }
-
-    for (const [fid, courseMap] of Object.entries(byFacultyCourseAgg)) {
-      byFacultyCourse[fid] = {};
-      for (const [courseId, item] of Object.entries(courseMap)) {
-        byFacultyCourse[fid][courseId] = {
-          average:
-            item.scoreCount > 0
-              ? Number((item.scoreSum / item.scoreCount).toFixed(2))
-              : null,
-          rowCount: item.rowCount || 0,
-        };
-      }
-    }
-
-    for (const [fid, sectionMap] of Object.entries(byFacultyTypeAgg)) {
-      byFacultyType[fid] = {};
-      for (const [sectionKey, item] of Object.entries(sectionMap)) {
-        byFacultyType[fid][sectionKey] = {
-          average:
-            item.scoreCount > 0
-              ? Number((item.scoreSum / item.scoreCount).toFixed(2))
-              : null,
-          rowCount: item.rowCount || 0,
-        };
-      }
-    }
-
-    for (const [fid, courseMap] of Object.entries(byFacultyCourseTypeAgg)) {
-      byFacultyCourseType[fid] = {};
-      for (const [courseId, sectionMap] of Object.entries(courseMap)) {
-        byFacultyCourseType[fid][courseId] = {};
-        for (const [sectionKey, item] of Object.entries(sectionMap)) {
-          byFacultyCourseType[fid][courseId][sectionKey] = {
-            average:
-              item.scoreCount > 0
-                ? Number((item.scoreSum / item.scoreCount).toFixed(2))
-                : null,
-            rowCount: item.rowCount || 0,
-          };
-        }
-      }
-    }
-
-    return {
-      ratings,
-      counts,
-      byFacultyType,
-      byFacultyCourse,
-      byFacultyCourseType,
-      courseLookup,
-      facultyCounts,
-      totalReviews: (response.rows || []).length,
-      uniqueUserCount: userSet.size,
-    };
+    const response = await this.listRows({ limitNum: actualLimit });
+    return buildRatingsSummary(response.rows);
   }
 
   normalizeRatingsSummaryPayload(payload) {
@@ -604,6 +403,13 @@ class FacultyFeedbackService {
     if (this.ratingsSummaryRefreshInflight.has(cacheKey)) return;
     const refreshPromise = (async () => {
       try {
+        // The page is already showing the CDN copy: wait for the browser to go idle before pulling
+        // supabase-js and every rating row over the network.
+        await new Promise((resolve) =>
+          typeof requestIdleCallback === "function"
+            ? requestIdleCallback(resolve, { timeout: 5000 })
+            : setTimeout(resolve, 2000),
+        );
         const summary = await this.buildRatingsSummarySnapshot(actualLimit);
         this.feedbackCache.set(cacheKey, {
           value: summary,
@@ -674,7 +480,33 @@ class FacultyFeedbackService {
       return summary;
     }
 
+    // First visit: the build-time copy comes from the CDN, then the live numbers replace it in the background.
+    const staticSummary = await this.loadStaticRatingsSummary();
+    if (staticSummary) {
+      this.feedbackCache.set(cacheKey, {
+        value: staticSummary,
+        expiresAt: Date.now() + this.FEEDBACK_CACHE_TTL_MS,
+      });
+      this.refreshRatingsSummaryInBackground(cacheKey, actualLimit);
+      return staticSummary;
+    }
+
     return this.refreshRatingsSummary(actualLimit);
+  }
+
+  // Written by scripts/prerender.js with the same buildRatingsSummary. Null in dev (HTML fallback) or on any error.
+  async loadStaticRatingsSummary() {
+    try {
+      const response = await fetch("/data/ratings.json");
+      if (!response.ok) return null;
+      const summary = this.normalizeRatingsSummary(await response.json());
+      if (!this.hasTypeBreakdown(summary) || this.isEmptyRatingsSummary(summary)) {
+        return null;
+      }
+      return summary;
+    } catch {
+      return null;
+    }
   }
 
   buildRatingSummary(ratings) {

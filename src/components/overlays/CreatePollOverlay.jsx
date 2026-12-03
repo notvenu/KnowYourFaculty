@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import { faSearch, faTimes } from "@fortawesome/free-solid-svg-icons";
 import Overlay from "./Overlay.jsx";
 import pollService from "../../services/pollService.js";

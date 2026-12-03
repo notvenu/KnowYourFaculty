@@ -1,12 +1,12 @@
 // eslint-disable tailwindcss/no-custom-classname
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { useDispatch } from "react-redux";
 import publicFacultyService from "../services/publicFacultyService.js";
 import facultyFeedbackService from "../services/facultyFeedbackService.js";
 import courseService from "../services/courseService.js";
 import { addToast } from "../store/uiSlice.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import {
   faTrophy,
   faMedal,
@@ -23,6 +23,7 @@ import {
   getTierBadgeTextColor,
 } from "../lib/ratingConfig.js";
 import { PAGINATION_LIMITS } from "../config/pagination.js";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 
 const RANKINGS_PER_PAGE = PAGINATION_LIMITS.rankingsPerPage;
 
@@ -378,6 +379,7 @@ export default function RankingPage() {
 
   return (
     <div className="container mx-auto max-w-7xl px-3 sm:px-4 py-4 sm:py-8">
+      <Breadcrumbs items={[{ label: "Rankings" }]} />
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">

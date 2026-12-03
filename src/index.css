@@ -6,6 +6,32 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Self-hosted variable fonts (latin): no third-party connection before text can render. */
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+}
+
+/* Icon defaults (what the FontAwesome runtime used to inject); in the base layer so size utilities win. */
+@layer base {
+  .svg-inline--fa {
+    display: inline-block;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+  }
+}
+
 /* Interface: Instrument Sans. Scores and counts: Geist Mono (font-mono). */
 body {
   font-family: var(--font-sans);
@@ -507,5 +533,40 @@ select:focus {
 @media (prefers-reduced-motion: reduce) {
   .nav-draw {
     transition: none;
+  }
+}
+
+/* Page transitions (src/lib/viewTransition.js). The page cross-fades quickly and the page's own entrance
+   animation supplies the movement; elements named in markup morph between pages. */
+::view-transition-old(root) {
+  animation: 140ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 260ms cubic-bezier(0.16, 1, 0.3, 1) both vt-fade-in;
+}
+::view-transition-group(faculty-photo),
+::view-transition-group(faculty-name) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The sticky header stays put instead of fading with the page. */
+::view-transition-group(site-nav) {
+  animation-duration: 0s;
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

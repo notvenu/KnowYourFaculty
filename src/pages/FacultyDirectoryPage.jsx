@@ -2,7 +2,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import publicFacultyService from "../services/publicFacultyService.js";
 import facultyFeedbackService from "../services/facultyFeedbackService.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import { faFilter, faXmark } from "@fortawesome/free-solid-svg-icons";
 import courseService from "../services/courseService.js";
 import FacultyCard from "../components/faculty/FacultyCard.jsx";
@@ -10,6 +10,7 @@ import { getTierFromRating, TIER_SYSTEM } from "../lib/ratingConfig.js";
 import { fuzzyMatchAny, fuzzyScoreAny } from "../lib/fuzzySearch.js";
 import { PAGINATION_LIMITS } from "../config/pagination.js";
 import { useCardStagger, useReveals } from "../lib/motion.js";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 
 const FACULTY_PER_PAGE = PAGINATION_LIMITS.facultyDirectoryPerPage;
 const DIRECTORY_STATE_KEY = "kyf.facultyDirectory.state.v1";
@@ -330,6 +331,7 @@ function FacultyDirectoryPage({ currentUser }) {
 
   return (
     <div ref={pageRef} className="space-y-8">
+      <Breadcrumbs items={[{ label: "Faculty" }]} className="-mb-4" />
       <section>
         <h1
           data-split

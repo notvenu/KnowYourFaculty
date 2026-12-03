@@ -18,10 +18,6 @@ const FACULTY_LIST_COLUMNS = [
   "designation",
   "department",
   "subDepartment",
-  "educationUG",
-  "educationPG",
-  "educationPhD",
-  "educationOther",
   "researchArea",
   "photoFileId",
   "createdAt",
@@ -56,6 +52,7 @@ class PublicFacultyService {
   fullFacultyCacheExpiry = 0;
   fullFacultyCacheFromPersistent = false;
   fullFacultyInflight = null;
+  fullFacultyRefreshedThisLoad = false;
   facultyByDocIdCache = new Map();
   PERSISTENT_CACHE_PREFIX = "kyf.publicFaculty.v2";
   PERSISTENT_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -132,7 +129,8 @@ class PublicFacultyService {
   }
 
   hydrateFullFacultyFromPersistentCache() {
-    const persisted = this.readPersistentCache("fullFaculty:v3");
+    this.getStorage()?.removeItem(this.getPersistentKey("fullFaculty:v3")); // pre-slimming entry
+    const persisted = this.readPersistentCache("fullFaculty:v4");
     if (!Array.isArray(persisted) || persisted.length === 0) return;
     this.fullFacultyCache = this.normalizeFacultyRows(persisted);
     this.fullFacultyCacheExpiry = Date.now() + this.CACHE_TTL_MS;
@@ -172,7 +170,7 @@ class PublicFacultyService {
     this.fullFacultyCache = records;
     this.fullFacultyCacheExpiry = Date.now() + this.CACHE_TTL_MS;
     this.fullFacultyCacheFromPersistent = false;
-    this.writePersistentCache("fullFaculty:v3", records);
+    this.writePersistentCache("fullFaculty:v4", records);
 
     records.forEach((row) => {
       if (row?.$id) {
@@ -191,7 +189,23 @@ class PublicFacultyService {
     });
   }
 
+  // Build-time snapshot (scripts/prerender.js) served from the CDN: no database round trip.
+  // Missing in dev, where the SPA fallback answers with HTML, so this returns null and Supabase is used.
+  async loadStaticFacultyRows() {
+    try {
+      const response = await fetch("/data/faculty.json");
+      if (!response.ok) return null;
+      const rows = await response.json();
+      return Array.isArray(rows) && rows.length ? rows : null;
+    } catch {
+      return null;
+    }
+  }
+
   async loadFullFacultyRows() {
+    const staticRows = await this.loadStaticFacultyRows();
+    if (staticRows) return this.normalizeFacultyRows(staticRows);
+
     const { data, error } = await supabase
       .from(this.facultyTable)
       .select(FACULTY_LIST_COLUMNS)
@@ -245,33 +259,37 @@ class PublicFacultyService {
     }
   }
 
-  async getFullFacultySnapshot() {
-    if (
-      this.fullFacultyCache &&
-      this.fullFacultyCacheExpiry > Date.now() &&
-      !this.fullFacultyCacheFromPersistent
-    ) {
-      return this.fullFacultyCache;
-    }
-    if (this.fullFacultyInflight) {
-      return this.fullFacultyInflight;
-    }
-
+  async refreshFullFaculty() {
+    if (this.fullFacultyInflight) return this.fullFacultyInflight;
     this.fullFacultyInflight = (async () => {
       const records = await this.loadFullFacultyRows();
       this.cacheFacultyRows(records);
       return records;
     })();
-
     try {
       return await this.fullFacultyInflight;
+    } finally {
+      this.fullFacultyInflight = null;
+    }
+  }
+
+  async getFullFacultySnapshot() {
+    if (this.fullFacultyCache && this.fullFacultyCacheExpiry > Date.now()) {
+      // Persisted copy from an earlier visit: show it now, refresh once in the background.
+      if (this.fullFacultyCacheFromPersistent && !this.fullFacultyRefreshedThisLoad) {
+        this.fullFacultyRefreshedThisLoad = true;
+        this.refreshFullFaculty().catch(() => {});
+      }
+      return this.fullFacultyCache;
+    }
+
+    try {
+      return await this.refreshFullFaculty();
     } catch (error) {
       if (Array.isArray(this.fullFacultyCache) && this.fullFacultyCache.length) {
         return this.fullFacultyCache;
       }
       throw error;
-    } finally {
-      this.fullFacultyInflight = null;
     }
   }
 
@@ -398,6 +416,13 @@ class PublicFacultyService {
       ].filter((value) => value !== null && value !== undefined),
       searchTerm,
     );
+  }
+
+  /** Cached row for an employee id, or null. Lets a page render its header on the first frame. */
+  peekFacultyById(employeeId) {
+    const key = this.getEmployeeIdKey(employeeId);
+    const hit = key ? this.facultyByIdCache.get(key) : null;
+    return hit && hit.expiresAt > Date.now() ? hit.value : null;
   }
 
   async getFacultyById(employeeId) {

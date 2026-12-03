@@ -41,6 +41,13 @@ export function getCloudinaryImageUrl(fileId) {
   return `https://res.cloudinary.com/${cloudName}/image/upload/${encodeURI(publicId)}${formatSuffix}`;
 }
 
+// Resized, modern-format copy of a Cloudinary image. Anything else is returned unchanged.
+export function resizeCloudinaryUrl(url, width) {
+  const marker = "/image/upload/";
+  if (!/res\.cloudinary\.com\//.test(url) || !url.includes(marker)) return url;
+  return url.replace(marker, `${marker}f_auto,q_auto,w_${width},c_limit/`);
+}
+
 export function isCloudinaryUrl(value) {
   return /res\.cloudinary\.com/i.test(String(value || ""));
 }

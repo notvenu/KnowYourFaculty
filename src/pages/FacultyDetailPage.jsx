@@ -1,7 +1,7 @@
 // eslint-disable tailwindcss/no-custom-classname
 // eslint-disable no-irregular-whitespace
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import publicFacultyService from "../services/publicFacultyService.js";
 import facultyFeedbackService from "../services/facultyFeedbackService.js";
@@ -9,14 +9,14 @@ import courseService from "../services/courseService.js";
 import { addToast } from "../store/uiSlice.js";
 import { setShowLoginOverlay } from "../store/authSlice.js";
 import { applySeo, facultySeo } from "../lib/seo.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import {
-  faAngleLeft,
   faChevronDown,
   faShareAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import FacultyProfileCard from "../components/faculty/FacultyProfileCard.jsx";
 import FacultyRatingsCard from "../components/faculty/FacultyRatingsCard.jsx";
+import FacultyFaq from "../components/faculty/FacultyFaq.jsx";
 import FeedbackList from "../components/feedback/FeedbackList.jsx";
 import RatingSlider from "../components/feedback/RatingSlider.jsx";
 import ConfirmOverlay from "../components/overlays/ConfirmOverlay.jsx";
@@ -34,12 +34,8 @@ import {
   getTierColor,
 } from "../lib/ratingConfig.js";
 import { validateReviewText } from "../lib/reviewFilter.js";
-
-const byPrefixAndName = {
-  fas: {
-    "angle-left": faAngleLeft,
-  },
-};
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
+import { departmentLabel, departmentPath } from "../lib/seo.js";
 
 const INITIAL_FEEDBACK_FORM = {
   courseId: "",
@@ -133,8 +129,9 @@ function FacultyDetailPage({ currentUser }) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  const [faculty, setFaculty] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Rows already in the directory cache render immediately, so the card photo can morph into the profile photo.
+  const [faculty, setFaculty] = useState(() => publicFacultyService.peekFacultyById(facultyId));
+  const [loading, setLoading] = useState(() => !publicFacultyService.peekFacultyById(facultyId));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -433,7 +430,7 @@ function FacultyDetailPage({ currentUser }) {
 
   const loadFaculty = async () => {
     try {
-      setLoading(true);
+      if (!publicFacultyService.peekFacultyById(facultyId)) setLoading(true);
       setError(null);
       const row = await publicFacultyService.getFacultyById(facultyId);
       if (!row) {
@@ -963,13 +960,16 @@ function FacultyDetailPage({ currentUser }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          to="/faculty"
-          className="inline-flex min-h-11 items-center gap-1 text-xs text-(--muted) hover:text-(--text)"
-        >
-          <FontAwesomeIcon icon={byPrefixAndName.fas["angle-left"]} />
-          <span>Back to Faculty Search</span>
-        </Link>
+        <Breadcrumbs
+          className="mb-0 flex-1"
+          items={[
+            { label: "Faculty", to: "/faculty" },
+            ...(faculty.department
+              ? [{ label: departmentLabel(faculty.department), to: departmentPath(faculty.department) }]
+              : []),
+            { label: faculty.name },
+          ]}
+        />
         <button
           type="button"
           onClick={handleShareFacultyPage}
@@ -1866,6 +1866,10 @@ function FacultyDetailPage({ currentUser }) {
           ) : null}
         </div>
       </div>
+
+      {!showFeedbackForm && summaryLoaded ? (
+        <FacultyFaq faculty={faculty} summary={ratingSummary} />
+      ) : null}
 
       <ConfirmOverlay
         open={showDeleteConfirm}

@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -86,39 +85,51 @@ export function useReveals(rootRef) {
 export function useSmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const lenis = new Lenis({ lerp: 0.1 });
-    const raf = (time) => lenis.raf(time * 1000);
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    let cleanup = () => {};
+    let cancelled = false;
 
-    const sync = () => {
-      if (document.body.style.overflow === "hidden") lenis.stop();
-      else lenis.start();
-    };
-    // Lenis owns the scroll position, so the browser's own scroll-into-view on keyboard focus
-    // does not stick. Bring a focused element that is off screen into view ourselves.
-    const onFocus = (event) => {
-      const el = event.target;
-      if (!(el instanceof HTMLElement)) return;
-      const r = el.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight) {
-        lenis.scrollTo(el, { offset: -window.innerHeight / 3, immediate: true });
-      }
-    };
-    document.addEventListener("focusin", onFocus);
+    // Lenis loads on demand: only the landing page uses it, so other routes never download it.
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      const lenis = new Lenis({ lerp: 0.1 });
+      const raf = (time) => lenis.raf(time * 1000);
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
 
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["style"],
+      const sync = () => {
+        if (document.body.style.overflow === "hidden") lenis.stop();
+        else lenis.start();
+      };
+      // Lenis owns the scroll position, so the browser's own scroll-into-view on keyboard focus
+      // does not stick. Bring a focused element that is off screen into view ourselves.
+      const onFocus = (event) => {
+        const el = event.target;
+        if (!(el instanceof HTMLElement)) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) {
+          lenis.scrollTo(el, { offset: -window.innerHeight / 3, immediate: true });
+        }
+      };
+      document.addEventListener("focusin", onFocus);
+
+      const observer = new MutationObserver(sync);
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+
+      cleanup = () => {
+        observer.disconnect();
+        document.removeEventListener("focusin", onFocus);
+        gsap.ticker.remove(raf);
+        lenis.destroy();
+      };
     });
 
     return () => {
-      observer.disconnect();
-      document.removeEventListener("focusin", onFocus);
-      gsap.ticker.remove(raf);
-      lenis.destroy();
+      cancelled = true;
+      cleanup();
     };
   }, []);
 }

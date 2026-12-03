@@ -1,6 +1,9 @@
 // eslint-disable tailwindcss/no-custom-classname
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 function PrivacyPage() {
   return (
+    <>
+      <Breadcrumbs items={[{ label: "Privacy Policy" }]} />
     <section className="rounded-2xl border border-(--line) bg-(--bg-elev) p-6 sm:p-8">
       <h1 className="text-3xl font-medium text-(--text)">
         Privacy Policy
@@ -121,6 +124,7 @@ function PrivacyPage() {
         </section>
       </div>
     </section>
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, memo } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
 const FOCUSABLE =

@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link } from "../ui/Link.jsx";
 import { memo, useMemo, useState } from "react";
 import publicFacultyService from "../../services/publicFacultyService.js";
+import { resizeCloudinaryUrl as sizeForCard } from "../../lib/cloudinary/shared.js";
 import {
   TIER_SYSTEM,
   getTierColor,
@@ -9,12 +10,10 @@ import {
 
 const TIER_KEYS = ["D", "C", "B", "A", "S"];
 
-// Cards show a ~300px photo: ask Cloudinary for a resized, modern-format copy instead of the original.
-const CLOUDINARY_UPLOAD = "/image/upload/";
-function sizeForCard(url) {
-  if (!/res\.cloudinary\.com\//.test(url) || !url.includes(CLOUDINARY_UPLOAD)) return url;
-  return url.replace(CLOUDINARY_UPLOAD, CLOUDINARY_UPLOAD + "f_auto,q_auto,w_640,c_limit/");
-}
+// Cards show a 170-400px photo: ask Cloudinary for resized, modern-format copies and let the browser pick one.
+const CARD_PHOTO_WIDTHS = [320, 640];
+export const PROFILE_PHOTO_WIDTH = 640; // the profile page asks for the same copy, so the shared photo is already loaded
+const CARD_PHOTO_SIZES = "(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw";
 
 function formatDeptShort(dept) {
   if (!dept || typeof dept !== "string") return "—";
@@ -46,9 +45,11 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23d1d5db'/%3E%3Cg transform='translate(400 300)'%3E%3Ccircle r='95' fill='%23b7bcc4'/%3E%3C/g%3E%3C/svg%3E";
   const [imageState, setImageState] = useState({ key: "", index: 0 });
   const photoIndex = imageState.key === photoFileId ? imageState.index : 0;
-  const imageSrc = sizeForCard(
-    photoCandidates[photoIndex] || photoUrl || placeholderUrl,
-  );
+  const rawImage = photoCandidates[photoIndex] || photoUrl || placeholderUrl;
+  const imageSrc = sizeForCard(rawImage, 640);
+  const imageSrcSet = /res\.cloudinary\.com\//.test(rawImage)
+    ? CARD_PHOTO_WIDTHS.map((w) => `${sizeForCard(rawImage, w)} ${w}w`).join(", ")
+    : undefined;
 
   if (!facultyName || !facultyEmployeeId) return null;
   const overall =
@@ -67,11 +68,14 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
     <Link
       to={`/faculty/${facultyEmployeeId}`}
       data-card
+      data-vt-image={sizeForCard(rawImage, PROFILE_PHOTO_WIDTH)}
       className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-(--line) bg-(--bg-elev) hover:border-(--muted)"
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-(--panel)">
+      <div data-vt="faculty-photo" className="relative aspect-4/3 overflow-hidden bg-(--panel)">
         <img
           src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes={imageSrcSet ? CARD_PHOTO_SIZES : undefined}
           alt={facultyName}
           className="h-full w-full object-cover object-[50%_20%]"
           width="640"
@@ -89,7 +93,7 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
         />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
-        <h2 className="truncate text-base font-medium leading-tight text-(--text)">
+        <h2 data-vt="faculty-name" className="truncate text-base font-medium leading-tight text-(--text)">
           {facultyName}
         </h2>
         <p className="line-clamp-1 text-sm text-(--muted)">

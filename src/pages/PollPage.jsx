@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { addToast } from "../store/uiSlice.js";
 import { setShowLoginOverlay } from "../store/authSlice.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import {
   faChartBar,
   faPlus,
@@ -24,6 +24,7 @@ import courseService from "../services/courseService.js";
 import CreatePollOverlay from "../components/overlays/CreatePollOverlay.jsx";
 import ConfirmOverlay from "../components/overlays/ConfirmOverlay.jsx";
 import { PAGINATION_LIMITS } from "../config/pagination.js";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 
 const POLLS_PER_PAGE = PAGINATION_LIMITS.pollsPerPage;
 
@@ -907,6 +908,7 @@ export default function PollPage() {
   return (
     <div className="min-h-screen bg-(--background) py-4 sm:py-8 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
+        <Breadcrumbs items={[{ label: "Polls" }]} />
         {/* Header */}
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row items-start sm:items-start sm:justify-between gap-4">
           <div>

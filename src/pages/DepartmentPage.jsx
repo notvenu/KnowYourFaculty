@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import publicFacultyService from "../services/publicFacultyService.js";
 import {
   applySeo,
@@ -7,6 +8,8 @@ import {
   departmentSlug,
   facultyPath,
 } from "../lib/seo.js";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
+import { departmentLabel } from "../lib/seo.js";
 
 function DepartmentPage() {
   const { slug } = useParams();
@@ -58,6 +61,10 @@ function DepartmentPage() {
 
   return (
     <section className="space-y-6">
+      <Breadcrumbs
+        className="-mb-2"
+        items={[{ label: "Faculty", to: "/faculty" }, { label: departmentLabel(state.name) }]}
+      />
       <div>
         <h1 className="text-2xl font-medium text-(--text) sm:text-3xl">
           {state.name} faculty at VIT-AP

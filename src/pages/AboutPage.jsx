@@ -1,8 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { aboutFaqs, tierScale } from "../data/siteContent.js";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 
 function AboutPage() {
   return (
+    <>
+      <Breadcrumbs items={[{ label: "About" }]} />
     <section className="rounded-2xl border border-(--line) bg-(--bg-elev) p-6 sm:p-8">
       <h1 className="text-3xl font-medium text-(--text)">
         About KnowYourFaculty
@@ -60,6 +63,7 @@ function AboutPage() {
         </Link>
       </p>
     </section>
+    </>
   );
 }
 

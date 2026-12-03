@@ -4,8 +4,10 @@ import authService, {
   hasPendingAuthCheck,
   ALLOWED_EMAIL_DOMAIN,
 } from "../lib/firebase/auth.js";
-import accountDeletionService from "../services/accountDeletionService.js";
-import facultyFeedbackService from "../services/facultyFeedbackService.js";
+import { lazyService } from "../lib/lazyService.js";
+
+const accountDeletionService = lazyService(() => import("../services/accountDeletionService.js"));
+const facultyFeedbackService = lazyService(() => import("../services/facultyFeedbackService.js"));
 
 // Async thunks
 export const loadCurrentUser = createAsyncThunk(

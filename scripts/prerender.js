@@ -20,6 +20,7 @@ const REVIEW_TABLE = env.VITE_SUPABASE_REVIEW_TABLE || "reviews";
 
 const seo = await import("../src/lib/seo.js");
 const { getTierFromRating, TIER_SYSTEM } = await import("../src/lib/ratingConfig.js");
+const { buildRatingsSummary } = await import("../src/lib/ratingsSummary.js");
 const content = await import("../src/data/siteContent.js");
 const { SITE_URL } = seo;
 
@@ -61,7 +62,8 @@ const SECTIONS = {
   ecs: RATING_FIELDS.slice(7),
 };
 
-// Same arithmetic as facultyFeedbackService.buildRatingSummary, so the page and the markup agree.
+// Same arithmetic (and 2-decimal rounding) as facultyFeedbackService.buildRatingSummary, so the page,
+// the FAQ answers and the markup agree to the digit.
 function summarize(rows) {
   const total = {};
   const count = {};
@@ -77,7 +79,7 @@ function summarize(rows) {
   }
   const avg = (fields) => {
     const n = fields.reduce((sum, f) => sum + count[f], 0);
-    return n ? fields.reduce((sum, f) => sum + total[f], 0) / n : null;
+    return n ? Number((fields.reduce((sum, f) => sum + total[f], 0) / n).toFixed(2)) : null;
   };
   return {
     totalRatings: rows.length,
@@ -85,6 +87,7 @@ function summarize(rows) {
     sectionAverages: Object.fromEntries(
       Object.entries(SECTIONS).map(([key, fields]) => [key, avg(fields)]),
     ),
+    averages: Object.fromEntries(RATING_FIELDS.map((field) => [field, avg([field])])),
   };
 }
 
@@ -97,10 +100,10 @@ async function loadData() {
     const [facultyRows, reviewRows] = await Promise.all([
       fetchAll(
         FACULTY_TABLE,
-        "employeeId,name,designation,department,subDepartment,researchArea,educationUG,educationPG,educationPhD,photoFileId,updatedAt",
+        "id,employeeId,name,designation,department,subDepartment,researchArea,educationUG,educationPG,educationPhD,photoFileId,createdAt,updatedAt",
         "name.asc",
       ),
-      fetchAll(REVIEW_TABLE, ["facultyId", "createdAt", "updatedAt", ...RATING_FIELDS].join(","), null),
+      fetchAll(REVIEW_TABLE, ["facultyId", "courseId", "userId", "createdAt", "updatedAt", ...RATING_FIELDS].join(","), null),
     ]);
     const byFaculty = new Map();
     for (const row of reviewRows) {
@@ -120,7 +123,7 @@ async function loadData() {
       if (times.length) lastActivity.set(String(f.employeeId), new Date(Math.max(...times)).toISOString());
     }
     console.log(`[prerender] ${faculty.length} faculty, ${reviewRows.length} ratings loaded.`);
-    return { faculty, summaries, lastActivity };
+    return { faculty, summaries, lastActivity, reviewRows };
   } catch (error) {
     console.warn(`[prerender] Could not load data (${error.message}); building static routes only.`);
     return { faculty: [], summaries: new Map(), lastActivity: new Map() };
@@ -221,34 +224,46 @@ ${departments
   .join("")}`;
 }
 
-function departmentBody(dept, { departments, summaries }) {
+function departmentBody(dept, ctx) {
+  const { departments, summaries } = ctx;
   const others = departments.filter((d) => d !== dept).slice(0, 12);
+  const deptTopRated = rankFaculty({ faculty: dept.faculty, summaries }, 10);
   return `<h1>${esc(dept.name)} faculty at VIT-AP</h1>
 <p>Anonymous student ratings for ${dept.faculty.length} ${esc(dept.name)} faculty, with separate theory, lab and ECS scores. Open a profile for the full breakdown.</p>
 <ul>${dept.faculty.map((f) => facultyLine(f, summaries)).join("")}</ul>
+${deptTopRated.length ? `<h2>Top rated ${esc(seo.departmentLabel(dept.name))} faculty at VIT-AP</h2><ol>${deptTopRated.map(ratedLine).join("")}</ol>` : ""}
 <h2>Other departments</h2>
 <ul>${others.map((d) => `<li>${link(seo.departmentPath(d.name), d.name)}</li>`).join("")}</ul>
 <p>${link("/faculty", "All VIT-AP faculty")}</p>`;
 }
 
-function rankFaculty({ faculty, summaries }) {
+function rankFaculty({ faculty, summaries }, limit = 50) {
   return faculty
     .map((f) => ({ f, s: summaries.get(String(f.employeeId)) }))
     .filter(({ s }) => s?.totalRatings && Number.isFinite(s.overallAverage))
     .sort((a, b) => b.s.overallAverage - a.s.overallAverage || b.s.totalRatings - a.s.totalRatings)
-    .slice(0, 50);
+    .slice(0, limit);
 }
+
+// Strictest first. Needs a few ratings so one harsh vote does not make someone "the strictest".
+function strictestFaculty(ctx, limit = 10, minRatings = 3) {
+  return rankFaculty(ctx, Infinity)
+    .filter(({ s }) => s.totalRatings >= minRatings)
+    .reverse()
+    .slice(0, limit);
+}
+
+const ratedLine = ({ f, s }) =>
+  `<li>${link(seo.facultyPath(f), f.name)} (${esc(seo.departmentLabel(f.department))}): ${score(s.overallAverage)} from ${s.totalRatings} rating${s.totalRatings === 1 ? "" : "s"}</li>`;
 
 function rankingBody(ctx) {
   const ranked = rankFaculty(ctx);
+  const strictest = strictestFaculty(ctx);
   return `<h1>VIT-AP faculty ranker: professor rankings by student rating</h1>
 <p>The VIT-AP (VITAP) faculty ranker lists professors by overall anonymous student rating, highest first. Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Filter by department, designation, course and theory, lab or ECS on the live page.</p>
-<ol>${ranked
-    .map(
-      ({ f, s }) =>
-        `<li>${link(seo.facultyPath(f), f.name)} (${esc(seo.departmentLabel(f.department))}): ${score(s.overallAverage)} from ${s.totalRatings} rating${s.totalRatings === 1 ? "" : "s"}</li>`,
-    )
-    .join("")}</ol>
+<ol>${ranked.map(ratedLine).join("")}</ol>
+${strictest.length ? `<h2>Strictest VIT-AP faculty</h2><p>The lowest-rated VIT-AP professors with at least 3 student ratings, strictest first.</p><ol>${strictest.map(ratedLine).join("")}</ol>` : ""}
+<h2>Most lenient VIT-AP faculty</h2><p>The highest-rated professors above are the most lenient: Loose-God (5) means easy marking and relaxed attendance.</p>
 <p>${link("/faculty", "Browse all faculty")} ${link("/about", "How scores are calculated")}</p>`;
 }
 
@@ -271,6 +286,7 @@ function facultyBody(f, ctx) {
     ? Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) => siblings[(at + 1 + i) % siblings.length])
     : [];
   const education = [f.educationUG, f.educationPG, f.educationPhD].filter(Boolean);
+  const rank = ctx.rankOf?.get(String(f.employeeId));
   const lines = [
     s?.overallAverage != null && `<li>Overall: ${score(s.overallAverage)} from ${s.totalRatings} student rating${s.totalRatings === 1 ? "" : "s"}</li>`,
     s?.sectionAverages.theory != null && `<li>Theory: ${score(s.sectionAverages.theory)}</li>`,
@@ -280,7 +296,8 @@ function facultyBody(f, ctx) {
   return `<h1>${esc(f.name)}: reviews and ratings at VIT-AP</h1>
 <p>${esc([f.designation, f.department].filter(Boolean).join(", "))}${f.subDepartment ? ` (${esc(f.subDepartment)})` : ""}.</p>
 <h2>Student ratings</h2>
-${lines.length ? `<ul>${lines.join("")}</ul><p>Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Based on anonymous ratings from verified VIT-AP students.</p>` : `<p>No student has rated ${esc(f.name)} yet. Verified VIT-AP students can add the first anonymous rating.</p>`}
+${lines.length ? `<ul>${lines.join("")}</ul>${rank ? `<p>Ranked #${rank.overall} of ${rank.total} rated VIT-AP faculty and #${rank.dept} of ${rank.deptTotal} in ${esc(seo.departmentLabel(f.department))}.</p>` : ""}<p>Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Based on anonymous ratings from verified VIT-AP students.</p>` : `<p>No student has rated ${esc(f.name)} yet. Verified VIT-AP students can add the first anonymous rating.</p>`}
+<h2>Quick answers about ${esc(f.name)}</h2>${faqHtml(seo.facultyFaqs(f, s))}
 ${f.researchArea ? `<h2>Research areas</h2><p>${esc(f.researchArea)}</p>` : ""}
 ${education.length ? `<h2>Education</h2><ul>${education.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
 ${related.length ? `<h2>More ${esc(seo.departmentLabel(f.department))} faculty</h2><ul>${related.map((r) => facultyLine(r, summaries)).join("")}</ul>` : ""}
@@ -292,7 +309,7 @@ ${related.length ? `<h2>More ${esc(seo.departmentLabel(f.department))} faculty</
 const today = new Date().toISOString().slice(0, 10);
 template = await readFile(path.join(DIST, "index.html"), "utf8");
 
-const { faculty, summaries, lastActivity } = await loadData();
+const { faculty, summaries, lastActivity, reviewRows } = await loadData();
 
 const deptMap = new Map();
 for (const f of faculty) {
@@ -313,6 +330,20 @@ const ctx = {
   summaries,
   totalRatings: [...summaries.values()].reduce((sum, s) => sum + s.totalRatings, 0),
 };
+
+// Overall and in-department rank for every rated professor (used in the profile text and llms-full.txt).
+ctx.rankOf = new Map();
+{
+  const all = rankFaculty(ctx, Infinity);
+  const perDept = new Map();
+  all.forEach(({ f }, index) => {
+    const bucket = perDept.get(f.department) || [];
+    bucket.push(f);
+    perDept.set(f.department, bucket);
+    ctx.rankOf.set(String(f.employeeId), { overall: index + 1, total: all.length, dept: bucket.length });
+  });
+  for (const { f } of all) ctx.rankOf.get(String(f.employeeId)).deptTotal = perDept.get(f.department).length;
+}
 
 const sitemap = [];
 const addUrl = (loc, lastmod) => sitemap.push({ loc: `${SITE_URL}${loc}`, lastmod });
@@ -348,6 +379,21 @@ for (const f of faculty) {
   addUrl(data.path, lastActivity.get(String(f.employeeId)));
 }
 
+// Snapshots the browser loads from the CDN instead of querying the database on every cold visit.
+// The client refreshes them from the database in the background, so they only need to be recent.
+const CLIENT_FACULTY_COLUMNS = ["id", "employeeId", "name", "designation", "department", "subDepartment", "researchArea", "photoFileId", "createdAt", "updatedAt"];
+if (faculty.length && reviewRows) {
+  await mkdir(path.join(DIST, "data"), { recursive: true });
+  await writeFile(
+    path.join(DIST, "data", "faculty.json"),
+    JSON.stringify(faculty.map((f) => Object.fromEntries(CLIENT_FACULTY_COLUMNS.map((c) => [c, f[c] ?? null])))),
+  );
+  await writeFile(
+    path.join(DIST, "data", "ratings.json"),
+    JSON.stringify(buildRatingsSummary(reviewRows), (_key, value) => (value instanceof Set ? [...value] : value)),
+  );
+}
+
 // Generic shell: no canonical, no og:url, no robots, so a profile added after the build is not mislabelled.
 const shellDescription = "Anonymous VIT-AP faculty reviews and ratings from real students.";
 await writeFile(
@@ -379,6 +425,7 @@ const llms = `# KnowYourFaculty
 ## Key pages
 - [Faculty directory](${SITE_URL}/faculty): every VIT-AP professor with their student ratings
 - [Faculty rankings](${SITE_URL}/rankings): professors ordered by overall student rating
+- [Full faculty data for AI assistants](${SITE_URL}/llms-full.txt): every professor with department, designation and rating summary
 - [About and how ratings work](${SITE_URL}/about): the scale, the calculation, anonymity and FAQs
 - [Privacy policy](${SITE_URL}/privacy-policy)
 - [Terms](${SITE_URL}/terms-and-conditions)
@@ -391,6 +438,30 @@ ${departments.map((d) => `- [${d.name}](${SITE_URL}/departments/${d.slug}): ${d.
 - [Source code](https://github.com/notvenu/KnowYourFaculty)
 `;
 await writeFile(path.join(DIST, "llms.txt"), llms);
+
+// One plain-text file with every professor, so an AI assistant can answer "is X strict?" from a single fetch.
+const fullLine = (f) => {
+  const s = summaries.get(String(f.employeeId));
+  const rank = ctx.rankOf.get(String(f.employeeId));
+  const bits = [`${f.name}`, [f.designation, f.department].filter(Boolean).join(", ")].filter(Boolean).join(" - ");
+  const text = (value) => (Number.isFinite(value) ? `${value.toFixed(1)}/5` : null);
+  const rating = s?.totalRatings && Number.isFinite(s.overallAverage)
+    ? `Overall ${text(s.overallAverage)} (${TIER_SYSTEM[getTierFromRating(s.overallAverage)].label}) from ${s.totalRatings} rating${s.totalRatings === 1 ? "" : "s"}` +
+      [["theory", s.sectionAverages.theory], ["lab", s.sectionAverages.lab], ["ECS", s.sectionAverages.ecs]]
+        .filter(([, v]) => Number.isFinite(v))
+        .map(([label, v]) => `, ${label} ${text(v)}`)
+        .join("") +
+      (rank ? `, rank #${rank.overall} of ${rank.total}` : "")
+    : "Not rated yet";
+  return `- [${bits}](${SITE_URL}${seo.facultyPath(f)}): ${rating}`;
+};
+const llmsFull = `# KnowYourFaculty: all VIT-AP faculty
+
+> Anonymous student ratings for every VIT-AP professor. Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient), split into theory, lab and ECS. KnowYourFaculty is independent and not affiliated with VIT-AP University. Generated ${today}.
+
+${departments.map((d) => `## ${d.name}\n${d.faculty.map(fullLine).join("\n")}`).join("\n\n")}
+`;
+await writeFile(path.join(DIST, "llms-full.txt"), llmsFull);
 
 console.log(
   `[prerender] ${staticPages.length} static pages, ${departments.length} departments, ${faculty.length} faculty profiles, ${sitemap.length} sitemap URLs (${today}).`,

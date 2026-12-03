@@ -1,7 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link } from "../ui/Link.jsx";
 import { memo } from "react";
 import { useSelector } from "react-redux";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import {
   faGithub,
   faLinkedin,

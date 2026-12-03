@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../ui/Link.jsx";
 import { gsap } from "gsap";
 import { TIER_SYSTEM } from "../../lib/ratingConfig.js";
 import { prefersReducedMotion } from "../../lib/motion.js";

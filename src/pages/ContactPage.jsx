@@ -1,12 +1,13 @@
 ﻿// eslint-disable tailwindcss/no-custom-classname
 import { useSelector } from "react-redux";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import {
   faGithub,
   faLinkedin,
   faInstagram,
 } from "@fortawesome/free-brands-svg-icons";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
+import Breadcrumbs from "../components/layout/Breadcrumbs.jsx";
 
 function ContactPage() {
   const currentUser = useSelector((state) => state.auth.currentUser);
@@ -47,6 +48,7 @@ function ContactPage() {
 
   return (
     <div className="animate-fadeIn w-full">
+      <Breadcrumbs items={[{ label: "Contact" }]} />
       {currentUser && (
         <>
           {/* Contact Section */}

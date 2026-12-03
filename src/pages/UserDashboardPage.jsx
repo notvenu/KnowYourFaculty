@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { useDispatch } from "react-redux";
 import { addToast } from "../store/uiSlice.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../components/ui/Icon.jsx";
 import {
   faPoll,
   faChartBar,

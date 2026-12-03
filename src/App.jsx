@@ -34,7 +34,10 @@ import {
   ALLOWED_EMAIL_DOMAIN,
 } from "./lib/firebase/auth.js";
 import clientConfig from "./config/client.js";
-import websiteFeedbackService from "./services/websiteFeedbackService.js";
+import { lazyService } from "./lib/lazyService.js";
+import { lazyPage } from "./lib/pageRegistry.jsx";
+
+const websiteFeedbackService = lazyService(() => import("./services/websiteFeedbackService.js"));
 import { applySeo, getStaticSeo } from "./lib/seo.js";
 import "./App.css";
 import { Analytics } from "@vercel/analytics/react";
@@ -48,20 +51,18 @@ const WebsiteFeedbackOverlay = lazy(
   () => import("./components/overlays/WebsiteFeedbackOverlay.jsx"),
 );
 const ToastContainer = lazy(() => import("./components/ui/ToastContainer.jsx"));
-const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
-const FacultyDirectoryPage = lazy(
-  () => import("./pages/FacultyDirectoryPage.jsx"),
-);
-const FacultyDetailPage = lazy(() => import("./pages/FacultyDetailPage.jsx"));
-const UserDashboardPage = lazy(() => import("./pages/UserDashboardPage.jsx"));
-const RankingPage = lazy(() => import("./pages/RankingPage.jsx"));
-const PollPage = lazy(() => import("./pages/PollPage.jsx"));
-const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
-const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
-const PrivacyPage = lazy(() => import("./pages/PrivacyPage.jsx"));
-const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
-const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
-const DepartmentPage = lazy(() => import("./pages/DepartmentPage.jsx"));
+const LandingPage = lazyPage(/^\/$/, () => import("./pages/LandingPage.jsx"));
+const FacultyDirectoryPage = lazyPage(/^\/faculty$/, () => import("./pages/FacultyDirectoryPage.jsx"));
+const FacultyDetailPage = lazyPage(/^\/faculty\/[^/]+$/, () => import("./pages/FacultyDetailPage.jsx"), { live: true });
+const UserDashboardPage = lazyPage(/^\/dashboard$/, () => import("./pages/UserDashboardPage.jsx"), { live: true });
+const RankingPage = lazyPage(/^\/rankings$/, () => import("./pages/RankingPage.jsx"));
+const PollPage = lazyPage(/^\/polls$/, () => import("./pages/PollPage.jsx"), { live: true });
+const NotFoundPage = lazyPage(null, () => import("./pages/NotFoundPage.jsx"));
+const ContactPage = lazyPage(/^\/contact$/, () => import("./pages/ContactPage.jsx"));
+const PrivacyPage = lazyPage(/^\/privacy-policy$/, () => import("./pages/PrivacyPage.jsx"));
+const TermsPage = lazyPage(/^\/terms-and-conditions$/, () => import("./pages/TermsPage.jsx"));
+const AboutPage = lazyPage(/^\/about$/, () => import("./pages/AboutPage.jsx"));
+const DepartmentPage = lazyPage(/^\/departments\/[^/]+$/, () => import("./pages/DepartmentPage.jsx"));
 const NOT_FOUND_SEO = {
   title: "Page not found | KnowYourFaculty",
   description: "This page does not exist.",
@@ -116,30 +117,11 @@ function App() {
     (state) => state.ui,
   );
 
+  // Setup mode used to hinge on a database ping, but both outcomes ended in "not setup mode" and the ping
+  // cost a Supabase round trip on every page load, so it just settles the flags now.
   useEffect(() => {
-    let timeoutId = null;
-    let idleId = null;
-
-    const runSetupCheck = () => {
-      checkDatabaseAccess();
-    };
-
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(runSetupCheck, { timeout: 3000 });
-    } else {
-      timeoutId = setTimeout(runSetupCheck, 1200);
-    }
-
-    return () => {
-      if (
-        idleId &&
-        typeof window !== "undefined" &&
-        "cancelIdleCallback" in window
-      ) {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timeoutId) clearTimeout(timeoutId);
-    };
+    dispatch(setIsSetupMode(false));
+    dispatch(setSetupChecked(true));
   }, [dispatch]);
 
   useEffect(() => {
@@ -216,6 +198,7 @@ function App() {
     window.history.replaceState({}, "", cleanUrl);
   }, [dispatch]);
 
+  /* eslint-disable react-hooks/set-state-in-effect -- the prompt must close whenever the user signs out or the login overlay opens */
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!authChecked || !currentUser?.$id || showLoginOverlay) {
@@ -249,6 +232,7 @@ function App() {
 
     return () => clearTimeout(timeoutId);
   }, [authChecked, currentUser, showLoginOverlay]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const completeWebsiteFeedbackPrompt = () => {
     if (typeof window === "undefined") return;
@@ -288,25 +272,6 @@ function App() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [location.pathname, dispatch]);
-
-  const checkDatabaseAccess = async () => {
-    try {
-      // Allow slower first-connects on shared/dev networks.
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Database check timeout")), 12000),
-      );
-
-      const { default: publicFacultyService } =
-        await import("./services/publicFacultyService.js");
-      await Promise.race([publicFacultyService.ping(), timeoutPromise]);
-      dispatch(setIsSetupMode(false));
-    } catch {
-      // Skip setup mode - app will use sample data if Supabase is unavailable
-      dispatch(setIsSetupMode(false));
-    } finally {
-      dispatch(setSetupChecked(true));
-    }
-  };
 
   const handleGoogleLogin = async () => {
     dispatch(googleSignIn());

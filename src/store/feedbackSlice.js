@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import facultyFeedbackService from "../services/facultyFeedbackService.js";
+import { lazyService } from "../lib/lazyService.js";
+
+const facultyFeedbackService = lazyService(() => import("../services/facultyFeedbackService.js"));
 
 export const fetchFacultyFeedback = createAsyncThunk(
   "feedback/fetchFacultyFeedback",

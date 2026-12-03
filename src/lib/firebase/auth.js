@@ -1,5 +1,5 @@
 import clientConfig from "../../config/client.js";
-import { supabase, isSupabaseConfigured } from "../supabase/client.js";
+import { supabase, isSupabaseConfigured, loadSupabase } from "../supabase/client.js";
 
 export const ALLOWED_EMAIL_DOMAIN = "vitapstudent.ac.in";
 
@@ -87,6 +87,21 @@ function hasStorage() {
   return typeof window !== "undefined" && !!window.localStorage;
 }
 
+// Supabase keeps its session in localStorage ("sb-<ref>-auth-token") and finishes an OAuth sign-in from URL
+// params. With neither present nobody is signed in, so supabase-js need not load just to find that out.
+function mayHaveSession() {
+  if (!hasStorage()) return true;
+  if (/[?&#](code|access_token|error_description)=/.test(window.location.search + window.location.hash)) {
+    return true;
+  }
+  const storage = window.localStorage;
+  for (let i = 0; i < storage.length; i += 1) {
+    const key = storage.key(i) || "";
+    if (key.startsWith("sb-") && key.endsWith("-auth-token")) return true;
+  }
+  return false;
+}
+
 function getAuthCheckFlag() {
   if (!hasStorage()) return false;
   return window.localStorage.getItem(AUTH_CHECK_KEY) === "1";
@@ -149,6 +164,12 @@ export class AuthService {
       return;
     }
 
+    if (!mayHaveSession()) {
+      this.hasResolvedInitialAuthState = true;
+      this.initialAuthStatePromise = Promise.resolve();
+      return;
+    }
+
     this.initialAuthStatePromise = new Promise((resolve) => {
       this.resolveInitialAuthState = resolve;
     });
@@ -165,13 +186,15 @@ export class AuthService {
         }
       });
 
-    supabase.auth.onAuthStateChange((_event, session) => {
-      this.currentUser = normalizeUser(session?.user || null);
-      if (!this.hasResolvedInitialAuthState) {
-        this.hasResolvedInitialAuthState = true;
-        this.resolveInitialAuthState?.();
-      }
-    });
+    loadSupabase().then((client) =>
+      client.auth.onAuthStateChange((_event, session) => {
+        this.currentUser = normalizeUser(session?.user || null);
+        if (!this.hasResolvedInitialAuthState) {
+          this.hasResolvedInitialAuthState = true;
+          this.resolveInitialAuthState?.();
+        }
+      }),
+    );
   }
 
   async waitForInitialAuthState(timeoutMs = 3000) {
@@ -217,6 +240,7 @@ export class AuthService {
       return null;
     }
 
+    if (!mayHaveSession()) return null;
     await this.waitForInitialAuthState();
     const { data, error } = await supabase.auth.getUser();
     if (error) return null;

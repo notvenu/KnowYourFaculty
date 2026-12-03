@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { useSelector } from "react-redux";
 import Hero from "../components/landing/Hero.jsx";
 import { TIER_SYSTEM } from "../lib/ratingConfig.js";

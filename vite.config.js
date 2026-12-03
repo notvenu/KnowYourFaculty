@@ -29,6 +29,18 @@ function getManualChunk(id) {
     }
   }
 
+  // What the entry bundle itself needs. Left unpinned, rollup parks these inside whichever data chunk reaches
+  // them first, and the whole chunk (plus fuse.js and the profanity filter) then loads before first paint.
+  if (
+    id.includes('vite/preload-helper') ||
+    id.includes('/src/config/') ||
+    id.includes('/src/lib/supabase/') ||
+    id.includes('/src/lib/cacheHelper') ||
+    id.includes('/src/lib/cloudinary/')
+  ) {
+    return 'app-core'
+  }
+
   if (id.includes('/src/services/publicFacultyService.js')) {
     return 'data-faculty'
   }

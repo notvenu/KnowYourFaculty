@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ui/Link.jsx";
 import { TIER_SYSTEM } from "../lib/ratingConfig.js";
 import { useReveals } from "../lib/motion.js";
 

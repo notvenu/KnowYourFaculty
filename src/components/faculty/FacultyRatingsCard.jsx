@@ -10,7 +10,7 @@ import {
   getTierColor,
   getTierTextColor,
 } from "../../lib/ratingConfig.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import {
   faStar,
   faChevronDown,

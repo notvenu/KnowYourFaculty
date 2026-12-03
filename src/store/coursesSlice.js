@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import courseService from "../services/courseService.js";
+import { lazyService } from "../lib/lazyService.js";
+
+const courseService = lazyService(() => import("../services/courseService.js"));
 
 export const fetchAllCourses = createAsyncThunk(
   "courses/fetchAll",

@@ -1,7 +1,7 @@
 // eslint-disable tailwindcss/no-custom-classname
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Link } from "../ui/Link.jsx";
+import { FontAwesomeIcon } from "../ui/Icon.jsx";
 import {
   faArrowRotateRight,
   faBuildingColumns,
