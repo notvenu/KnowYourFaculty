@@ -35,7 +35,7 @@ class CacheHelper {
         expiresAt: Date.now() + ttlMs,
       };
       localStorage.setItem(key, JSON.stringify(data));
-    } catch (error) {
+    } catch {
       // LocalStorage cache failed silently
     }
   }
@@ -62,7 +62,7 @@ class CacheHelper {
       }
 
       return data.value;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -80,7 +80,7 @@ class CacheHelper {
           localStorage.removeItem(key);
         }
       }
-    } catch (error) {
+    } catch {
       // LocalStorage clear failed silently
     }
   }
@@ -96,7 +96,7 @@ class CacheHelper {
           localStorage.removeItem(key);
         }
       }
-    } catch (error) {
+    } catch {
       // LocalStorage clear all failed silently
     }
   }

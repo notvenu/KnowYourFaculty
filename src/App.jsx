@@ -74,7 +74,7 @@ const USER_FEEDBACK_DONE_PREFIX = "kyf.userFeedbackDone.v1";
 function AppShellSkeleton({ fullScreen = false }) {
   return (
     <div
-      className={`mx-auto w-full max-w-7xl ${fullScreen ? "min-h-screen" : "min-h-[40vh]"} px-3 py-6 sm:px-6 sm:py-8`}
+      className={`mx-auto w-full max-w-7xl ${fullScreen ? "min-h-screen px-3 py-6 sm:px-6 sm:py-8" : "min-h-[40vh]"}`}
     >
       <div className="animate-pulse space-y-5">
         <div className="h-9 w-full max-w-md rounded-lg bg-(--panel)" />
@@ -300,7 +300,7 @@ function App() {
         await import("./services/publicFacultyService.js");
       await Promise.race([publicFacultyService.ping(), timeoutPromise]);
       dispatch(setIsSetupMode(false));
-    } catch (error) {
+    } catch {
       // Skip setup mode - app will use sample data if Supabase is unavailable
       dispatch(setIsSetupMode(false));
     } finally {

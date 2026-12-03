@@ -138,7 +138,7 @@ function FacultyDetailPage({ currentUser }) {
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [reviews, setReviews] = useState([]);
+  const [, setReviews] = useState([]);
   const [feedbackList, setFeedbackList] = useState([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [ratingSummary, setRatingSummary] = useState({
@@ -205,15 +205,6 @@ function FacultyDetailPage({ currentUser }) {
   const primaryUserId = userIdCandidates[0] || "";
   const hasUser = userIdCandidates.length > 0;
   const facultyName = faculty?.name || "Faculty";
-  const sectionAverages = useMemo(
-    () => ({
-      theory: ratingSummary.sectionAverages?.theory ?? null,
-      lab: ratingSummary.sectionAverages?.lab ?? null,
-      ecs: ratingSummary.sectionAverages?.ecs ?? null,
-    }),
-    [ratingSummary.sectionAverages],
-  );
-
   const userFeedback = useMemo(
     () =>
       feedbackList.find(
@@ -288,7 +279,7 @@ function FacultyDetailPage({ currentUser }) {
       // Count lab notes
       if (row.labNotes && typeof row.labNotes === "string") {
         const noteType = row.labNotes.trim();
-        if (labNotesCounts.hasOwnProperty(noteType)) {
+        if (Object.prototype.hasOwnProperty.call(labNotesCounts, noteType)) {
           labNotesCounts[noteType]++;
         }
         totalLabNotes++;
@@ -674,7 +665,7 @@ function FacultyDetailPage({ currentUser }) {
     return null;
   };
 
-  const deleteReviewOnly = async (reviewId) => {
+  const deleteReviewOnly = async () => {
     if (!hasUser) return;
     try {
       setDeleting(true);
@@ -974,7 +965,7 @@ function FacultyDetailPage({ currentUser }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/faculty"
-          className="inline-flex min-h-6 items-center gap-1 text-xs text-(--muted) hover:text-(--text)"
+          className="inline-flex min-h-11 items-center gap-1 text-xs text-(--muted) hover:text-(--text)"
         >
           <FontAwesomeIcon icon={byPrefixAndName.fas["angle-left"]} />
           <span>Back to Faculty Search</span>
@@ -982,7 +973,7 @@ function FacultyDetailPage({ currentUser }) {
         <button
           type="button"
           onClick={handleShareFacultyPage}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-(--line) bg-(--panel) p-0 text-xs font-medium text-(--text) btn-slide sm:h-auto sm:w-auto sm:gap-2 sm:px-3 sm:py-2"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-(--line) bg-(--panel) p-0 text-xs font-medium text-(--text) btn-slide sm:h-auto sm:w-auto sm:gap-2 sm:px-3 sm:py-2"
           style={{ "--fill": "var(--panel-dark)" }}
           aria-label="Share page"
           title="Share page"
@@ -1116,7 +1107,7 @@ function FacultyDetailPage({ currentUser }) {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="block text-sm font-medium text-(--text)">
+                    <label htmlFor="faculty-review-text" className="block text-sm font-medium text-(--text)">
                       Your Review
                     </label>
                     <span className="text-xs text-(--muted)">
@@ -1124,6 +1115,7 @@ function FacultyDetailPage({ currentUser }) {
                     </span>
                   </div>
                   <textarea
+                    id="faculty-review-text"
                     value={feedbackForm.review}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -1196,6 +1188,7 @@ function FacultyDetailPage({ currentUser }) {
                         theory: !prev.theory,
                       }))
                     }
+                    aria-expanded={expandedSections.theory}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">Theory</span>
@@ -1246,7 +1239,7 @@ function FacultyDetailPage({ currentUser }) {
                                 className={`select-none text-center text-xs font-medium transition-colors duration-150 ${
                                   (feedbackForm.theoryNotes ? 1 : 0) === idx
                                     ? "opacity-100 text-white"
-                                    : "opacity-50 text-(--muted)"
+                                    : "text-(--muted)"
                                 }`}
                               >
                                 {label}
@@ -1284,6 +1277,7 @@ function FacultyDetailPage({ currentUser }) {
                         lab: !prev.lab,
                       }))
                     }
+                    aria-expanded={expandedSections.lab}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">Lab</span>
@@ -1346,7 +1340,7 @@ function FacultyDetailPage({ currentUser }) {
                                     ),
                                   ) === idx
                                     ? "opacity-100 text-white"
-                                    : "opacity-50 text-(--muted)"
+                                    : "text-(--muted)"
                                 }`}
                               >
                                 <span className="hidden sm:inline">{opt.label}</span>
@@ -1392,6 +1386,7 @@ function FacultyDetailPage({ currentUser }) {
                         ecs: !prev.ecs,
                       }))
                     }
+                    aria-expanded={expandedSections.ecs}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">
@@ -1428,11 +1423,13 @@ function FacultyDetailPage({ currentUser }) {
                 </div>
 
                 <div className="relative border-t border-(--line) pt-6">
-                  <label className="mb-2 block text-sm font-medium text-(--text)">
+                  <label htmlFor="faculty-course" className="mb-2 block text-sm font-medium text-(--text)">
                     Which Course? (Optional)
                   </label>
+                  <div className="relative">
                   <input
                     type="text"
+                    id="faculty-course"
                     placeholder="Type to search and select a course (optional)..."
                     value={courseQuery}
                     onChange={(e) => {
@@ -1440,7 +1437,7 @@ function FacultyDetailPage({ currentUser }) {
                       setCourseQuery(value);
                       setFeedbackForm((prev) => ({ ...prev, courseId: "" }));
                     }}
-                    className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-3 pr-10 text-sm outline-none"
+                    className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-3 pr-12 text-sm outline-none"
                   />
                   {String(courseQuery || "").trim() || feedbackForm.courseId ? (
                     <button
@@ -1450,12 +1447,13 @@ function FacultyDetailPage({ currentUser }) {
                         setFeedbackForm((prev) => ({ ...prev, courseId: "" }));
                         setCourseSuggestions([]);
                       }}
-                      className="absolute right-2 top-15 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-(--muted) hover:text-(--text)"
+                      className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-base text-(--muted) hover:text-(--text)"
                       aria-label="Clear course search"
                     >
-                      �
+                      ×
                     </button>
                   ) : null}
+                  </div>
                   {courseSuggestions.length > 0 ? (
                     <div className="absolute z-10 mt-1 max-h-40 w-full overflow-auto rounded-2xl border border-(--line) bg-(--bg) shadow-(--shadow-pop)">
                       {courseSuggestions.map((course) => (
@@ -1463,7 +1461,7 @@ function FacultyDetailPage({ currentUser }) {
                           key={course.$id}
                           type="button"
                           onClick={() => selectCourse(course)}
-                          className="block w-full border-b border-(--line) px-4 py-2 text-left text-xs hover:bg-(--panel) last:border-b-0"
+                          className="block min-h-11 w-full border-b border-(--line) px-4 py-2 text-left text-xs hover:bg-(--panel) last:border-b-0"
                         >
                           {course.courseCode} - {course.courseName}
                         </button>
@@ -1531,6 +1529,7 @@ function FacultyDetailPage({ currentUser }) {
                         theory: !prev.theory,
                       }))
                     }
+                    aria-expanded={expandedSections.theory}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">Theory</span>
@@ -1581,7 +1580,7 @@ function FacultyDetailPage({ currentUser }) {
                                 className={`select-none text-center text-xs font-medium transition-colors duration-150 ${
                                   (feedbackForm.theoryNotes ? 1 : 0) === idx
                                     ? "opacity-100 text-white"
-                                    : "opacity-50 text-(--muted)"
+                                    : "text-(--muted)"
                                 }`}
                               >
                                 {label}
@@ -1619,6 +1618,7 @@ function FacultyDetailPage({ currentUser }) {
                         lab: !prev.lab,
                       }))
                     }
+                    aria-expanded={expandedSections.lab}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">Lab</span>
@@ -1681,7 +1681,7 @@ function FacultyDetailPage({ currentUser }) {
                                     ),
                                   ) === idx
                                     ? "opacity-100 text-white"
-                                    : "opacity-50 text-(--muted)"
+                                    : "text-(--muted)"
                                 }`}
                               >
                                 <span className="hidden sm:inline">{opt.label}</span>
@@ -1727,6 +1727,7 @@ function FacultyDetailPage({ currentUser }) {
                         ecs: !prev.ecs,
                       }))
                     }
+                    aria-expanded={expandedSections.ecs}
                     className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                   >
                     <span className="font-medium text-(--text)">
@@ -1763,11 +1764,13 @@ function FacultyDetailPage({ currentUser }) {
                 </div>
 
                 <div className="relative border-t border-(--line) pt-6">
-                  <label className="mb-2 block text-sm font-medium text-(--text)">
+                  <label htmlFor="faculty-course" className="mb-2 block text-sm font-medium text-(--text)">
                     Which Course? (Optional)
                   </label>
+                  <div className="relative">
                   <input
                     type="text"
+                    id="faculty-course"
                     placeholder="Type to search and select a course (optional)..."
                     value={courseQuery}
                     onChange={(e) => {
@@ -1775,7 +1778,7 @@ function FacultyDetailPage({ currentUser }) {
                       setCourseQuery(value);
                       setFeedbackForm((prev) => ({ ...prev, courseId: "" }));
                     }}
-                    className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-3 pr-10 text-sm outline-none"
+                    className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-3 pr-12 text-sm outline-none"
                   />
                   {String(courseQuery || "").trim() || feedbackForm.courseId ? (
                     <button
@@ -1785,12 +1788,13 @@ function FacultyDetailPage({ currentUser }) {
                         setFeedbackForm((prev) => ({ ...prev, courseId: "" }));
                         setCourseSuggestions([]);
                       }}
-                      className="absolute right-2 top-15 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-(--muted) hover:text-(--text)"
+                      className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-base text-(--muted) hover:text-(--text)"
                       aria-label="Clear course search"
                     >
-                      �
+                      ×
                     </button>
                   ) : null}
+                  </div>
                   {courseSuggestions.length > 0 ? (
                     <div className="absolute z-10 mt-1 max-h-40 w-full overflow-auto rounded-2xl border border-(--line) bg-(--bg) shadow-(--shadow-pop)">
                       {courseSuggestions.map((course) => (
@@ -1798,7 +1802,7 @@ function FacultyDetailPage({ currentUser }) {
                           key={course.$id}
                           type="button"
                           onClick={() => selectCourse(course)}
-                          className="block w-full border-b border-(--line) px-4 py-2 text-left text-xs hover:bg-(--panel) last:border-b-0"
+                          className="block min-h-11 w-full border-b border-(--line) px-4 py-2 text-left text-xs hover:bg-(--panel) last:border-b-0"
                         >
                           {course.courseCode} - {course.courseName}
                         </button>
@@ -1815,7 +1819,7 @@ function FacultyDetailPage({ currentUser }) {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="block text-sm font-medium text-(--text)">
+                    <label htmlFor="faculty-review-text" className="block text-sm font-medium text-(--text)">
                       Your Review
                     </label>
                     <span className="text-xs text-(--muted)">
@@ -1823,6 +1827,7 @@ function FacultyDetailPage({ currentUser }) {
                     </span>
                   </div>
                   <textarea
+                    id="faculty-review-text"
                     value={feedbackForm.review}
                     onChange={(e) => {
                       const value = e.target.value;

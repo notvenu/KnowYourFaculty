@@ -104,6 +104,7 @@ class CourseService {
         }),
       );
     } catch {
+      // ignore: best-effort
     }
   }
 
@@ -113,6 +114,7 @@ class CourseService {
     try {
       storage.removeItem(this.getPersistentKey(suffix));
     } catch {
+      // ignore: best-effort
     }
   }
 

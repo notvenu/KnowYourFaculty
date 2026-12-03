@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 function DetailRow({ label, value }) {
   if (value == null || String(value).trim() === "") return null;
   return (
-    <p>
+    <p className="break-words">
       <span className="font-medium text-(--text)">{label}:</span>{" "}
       {String(value).trim()}
     </p>
@@ -47,19 +47,19 @@ export default function FacultyProfileCard({faculty, headingAs = "h1" }) {
         {(() => {
           const Heading = headingAs;
           return (
-            <Heading className="text-lg font-medium leading-tight text-(--text) sm:text-xl">
+            <Heading className="break-words text-lg font-medium leading-tight text-(--text) sm:text-xl">
               {faculty.name}
             </Heading>
           );
         })()}
-        <p className="text-xs font-medium text-(--accent-text) sm:text-sm">
+        <p className="break-words text-xs font-medium text-(--accent-text) sm:text-sm">
           {faculty.designation || "—"}
         </p>
         <div className="space-y-0.5 text-xs text-(--muted)">
           <DetailRow label="Department" value={faculty.department} />
         </div>
         {faculty.subDepartment ? (
-          <p className="text-xs text-(--muted)">
+          <p className="break-words text-xs text-(--muted)">
             <span className="font-medium text-(--muted)">Area - </span>{" "}
             {faculty.subDepartment}
           </p>
@@ -74,7 +74,7 @@ export default function FacultyProfileCard({faculty, headingAs = "h1" }) {
                 .map((area, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center rounded-md bg-(--panel) px-2 py-1 text-xs font-medium text-(--secondary-text)"
+                    className="inline-flex max-w-full items-center break-words rounded-md bg-(--panel) px-2 py-1 text-left text-xs font-medium text-(--secondary-text)"
                   >
                     {area}
                   </span>

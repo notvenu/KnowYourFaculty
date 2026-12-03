@@ -95,15 +95,20 @@ export default function FacultyRatingsCard({
             className="fixed inset-0 z-40 bg-black/30"
             onClick={() => setShowFiltersOverlay(false)}
           />
-          <div className="fixed left-1/2 top-1/2 z-50 w-11/12 max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-(--line) bg-(--bg-elev) p-5 shadow-(--shadow-pop)">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-medium text-(--text)">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rating-filters-title"
+            className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-11/12 max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-(--line) bg-(--bg-elev) p-5 shadow-(--shadow-pop)"
+          >
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h3 id="rating-filters-title" className="text-lg font-medium text-(--text)">
                 Rating Filters
               </h3>
               <button
                 type="button"
                 onClick={() => setShowFiltersOverlay(false)}
-                className="text-xl text-(--muted) hover:text-(--text)"
+                className="inline-flex size-11 -m-2 shrink-0 items-center justify-center text-xl text-(--muted) hover:text-(--text)"
                 aria-label="Close rating filters"
               >
                 ×
@@ -119,7 +124,7 @@ export default function FacultyRatingsCard({
                   <select
                     value={timeFilter}
                     onChange={(e) => setTimeFilter(e.target.value)}
-                    className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
+                    className="w-full min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
                   >
                     <option value="all">All Time</option>
                     <option value="1week">Last Week</option>
@@ -136,7 +141,7 @@ export default function FacultyRatingsCard({
                   <select
                     value={courseFilter}
                     onChange={(e) => setCourseFilter(e.target.value)}
-                    className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
+                    className="w-full min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
                   >
                     <option value="">All Courses</option>
                     {courseOptions.map((option) => (
@@ -162,11 +167,13 @@ export default function FacultyRatingsCard({
 
       <div className="mb-3 sm:mb-4 flex flex-wrap items-start justify-between gap-2">
         {hasRatings && (setTimeFilter || setCourseFilter) && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowFiltersOverlay(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev)"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) sm:min-h-0"
+              aria-haspopup="dialog"
+              aria-label={activeFiltersCount > 0 ? `Filters, ${activeFiltersCount} active` : "Filters"}
             >
               <FontAwesomeIcon icon={faFilter} className="h-3 w-3" />
               <span className="hidden sm:inline">Filters</span>
@@ -193,7 +200,7 @@ export default function FacultyRatingsCard({
             <button
               type="button"
               onClick={onShareFeedback}
-              className="inline-flex items-center gap-2 rounded-xl bg-(--primary) px-4 py-2 text-xs font-medium text-white hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-(--primary) px-4 py-2 text-xs font-medium text-white hover:opacity-90 sm:min-h-0"
               aria-label="Share feedback"
               title="Share feedback"
             >
@@ -205,7 +212,7 @@ export default function FacultyRatingsCard({
             <button
               type="button"
               onClick={onEditRating}
-              className="rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev)"
+              className="min-h-11 rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) sm:min-h-0"
               aria-label="Edit ratings"
               title="Edit ratings"
             >
@@ -216,7 +223,7 @@ export default function FacultyRatingsCard({
             <button
               type="button"
               onClick={onAddReview}
-              className="rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev)"
+              className="min-h-11 rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) sm:min-h-0"
               aria-label="Add review"
               title="Add review"
             >
@@ -228,7 +235,7 @@ export default function FacultyRatingsCard({
               type="button"
               onClick={onDeleteRating}
               disabled={deleting}
-              className="rounded-xl border border-(--danger)/40 bg-(--danger-light) px-4 py-2 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter) disabled:opacity-60"
+              className="min-h-11 rounded-xl border border-(--danger)/40 bg-(--danger-light) px-4 py-2 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter) disabled:opacity-60 sm:min-h-0"
               aria-label={deleting ? "Removing feedback" : "Delete feedback"}
               title={deleting ? "Removing feedback" : "Delete feedback"}
             >
@@ -345,11 +352,12 @@ export default function FacultyRatingsCard({
                     theory: !prev.theory,
                   }))
                 }
+                aria-expanded={expandedSections.theory}
                 className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
               >
-                <div className="flex items-center justify-between w-full">
+                <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="font-medium text-(--text)">Theory</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-(--muted)">
                       {sectionCounts.theory || 0}{" "}
                       {sectionCounts.theory === 1 ? "rating" : "ratings"}
@@ -389,12 +397,12 @@ export default function FacultyRatingsCard({
                     return (
                       <div
                         key={field.key}
-                        className="flex items-center justify-between"
+                        className="flex items-center justify-between gap-3"
                       >
                         <span className="text-xs font-medium text-(--text)">
                           {field.label}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className="text-xs font-medium"
                             style={{
@@ -439,11 +447,12 @@ export default function FacultyRatingsCard({
                 onClick={() =>
                   setExpandedSections((prev) => ({ ...prev, lab: !prev.lab }))
                 }
+                aria-expanded={expandedSections.lab}
                 className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
               >
-                <div className="flex items-center justify-between w-full">
+                <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="font-medium text-(--text)">Lab</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-(--muted)">
                       {sectionCounts.lab || 0}{" "}
                       {sectionCounts.lab === 1 ? "rating" : "ratings"}
@@ -483,12 +492,12 @@ export default function FacultyRatingsCard({
                     return (
                       <div
                         key={field.key}
-                        className="flex items-center justify-between"
+                        className="flex items-center justify-between gap-3"
                       >
                         <span className="text-xs font-medium text-(--text)">
                           {field.label}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className="text-xs font-medium"
                             style={{
@@ -533,13 +542,14 @@ export default function FacultyRatingsCard({
                 onClick={() =>
                   setExpandedSections((prev) => ({ ...prev, ecs: !prev.ecs }))
                 }
+                aria-expanded={expandedSections.ecs}
                 className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
               >
-                <div className="flex items-center justify-between w-full">
+                <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="font-medium text-(--text)">
                     ECS / Capstone
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-(--muted)">
                       {sectionCounts.ecs || 0}{" "}
                       {sectionCounts.ecs === 1 ? "rating" : "ratings"}
@@ -579,12 +589,12 @@ export default function FacultyRatingsCard({
                     return (
                       <div
                         key={field.key}
-                        className="flex items-center justify-between"
+                        className="flex items-center justify-between gap-3"
                       >
                         <span className="text-xs font-medium text-(--text)">
                           {field.label}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className="text-xs font-medium"
                             style={{
@@ -634,9 +644,10 @@ export default function FacultyRatingsCard({
                       notes: !prev.notes,
                     }))
                   }
+                  aria-expanded={expandedSections.notes}
                   className="flex w-full items-center justify-between bg-(--panel) px-4 py-3 transition-colors hover:bg-(--bg-elev)"
                 >
-                  <div className="flex items-center justify-between w-full">
+                  <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="font-medium text-(--text)">
                       Notes Information
                     </span>
@@ -653,7 +664,7 @@ export default function FacultyRatingsCard({
                 {expandedSections.notes && (
                   <div className="bg-(--bg-elev) p-4 space-y-3">
                     {notesSummary.theoryNotes && (
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-3">
                         <span className="text-xs font-medium text-(--text)">
                           Theory Notes Required
                         </span>
@@ -677,7 +688,7 @@ export default function FacultyRatingsCard({
                               .map(([type, data]) => (
                                 <div
                                   key={type}
-                                  className="flex items-center justify-between"
+                                  className="flex items-center justify-between gap-3"
                                 >
                                   <span className="text-xs text-(--muted)">
                                     {type}

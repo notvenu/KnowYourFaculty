@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { RATING_LABELS, RATING_ORDER, RATING_SHORT_LABELS } from "../../lib/ratingConfig.js";
 
-function RatingSlider({ label, value, onChange, name }) {
+function RatingSlider({ label, value, onChange }) {
   return (
     <div className="group">
       <p className="mb-3 text-sm font-medium text-(--text)">
@@ -28,10 +28,12 @@ function RatingSlider({ label, value, onChange, name }) {
               key={rating}
               type="button"
               onClick={() => onChange(rating)}
-              className={`relative z-10 text-center text-xs font-medium transition-colors duration-150 ${
+              aria-pressed={rating === value}
+              aria-label={RATING_LABELS[rating]}
+              className={`relative z-10 min-h-11 text-center text-xs font-medium transition-colors duration-150 ${
                 rating === value
                   ? "text-white"
-                  : "opacity-50 text-(--muted)"
+                  : "text-(--muted)"
               }`}
             >
               <span className="hidden sm:inline">{RATING_LABELS[rating]}</span>

@@ -57,8 +57,8 @@ export default function WebsiteFeedbackOverlay({
           <div>
             <p className="mb-2 text-sm font-medium text-(--text)">Rating</p>
             <div
-              className="flex items-center gap-1"
-              role="radiogroup"
+              className="flex flex-wrap items-center gap-1"
+              role="group"
               aria-label="Website rating"
             >
               {RATING_OPTIONS.map((value) => (
@@ -66,7 +66,7 @@ export default function WebsiteFeedbackOverlay({
                   key={value}
                   type="button"
                   onClick={() => setRating(value)}
-                  className={`text-2xl leading-none transition-transform ${
+                  className={`inline-flex h-11 w-10 items-center justify-center text-2xl leading-none transition-transform ${
                     value <= rating ? "text-(--warning)" : "text-(--muted)"
                   }`}
                   aria-pressed={rating === value}
@@ -95,28 +95,32 @@ export default function WebsiteFeedbackOverlay({
               rows={4}
               maxLength={500}
               placeholder="Tell us what to improve..."
-              className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-sm outline-none focus:border-(--primary)"
+              className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2 text-base outline-none focus:border-(--primary) sm:text-sm"
             />
             <p className="mt-1 text-xs text-(--muted)">
               {suggestions.length}/500
             </p>
           </div>
 
-          {message ? <p className="text-sm text-(--danger)">{message}</p> : null}
+          {message ? (
+            <p role="alert" className="text-sm text-(--danger)">
+              {message}
+            </p>
+          ) : null}
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text)"
+              className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text) disabled:opacity-60"
             >
               Skip
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-(--primary) px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              className="min-h-11 rounded-(--radius) bg-(--primary) px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
               {submitting ? "Submitting..." : "Submit"}
             </button>

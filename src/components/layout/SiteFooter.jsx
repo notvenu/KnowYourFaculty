@@ -35,22 +35,22 @@ function SiteFooter() {
         </div>
         <div className="flex flex-col gap-3 items-center md:items-end">
           <nav className="flex flex-wrap items-center justify-center gap-4">
-            <Link to="/about" className="py-2 font-medium hover:text-(--text)">
+            <Link to="/about" className="py-3 font-medium hover:text-(--text)">
               About
             </Link>
             <Link
               to="/privacy-policy"
-              className="py-2 font-medium hover:text-(--text)"
+              className="py-3 font-medium hover:text-(--text)"
             >
               Privacy
             </Link>
             <Link
               to="/terms-and-conditions"
-              className="py-2 font-medium hover:text-(--text)"
+              className="py-3 font-medium hover:text-(--text)"
             >
               Terms
             </Link>
-            <Link to="/contact" className="py-2 font-medium hover:text-(--text)">
+            <Link to="/contact" className="py-3 font-medium hover:text-(--text)">
               Contact
             </Link>
           </nav>
@@ -61,7 +61,7 @@ function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="text-base text-(--muted) transition-colors hover:text-(--text)!"
+                className="inline-flex h-11 w-11 items-center justify-center text-base text-(--muted) transition-colors hover:text-(--text)!"
               >
                 <FontAwesomeIcon icon={faGithub} />
               </a>
@@ -70,7 +70,7 @@ function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="text-base text-(--muted) transition-colors hover:text-(--text)!"
+                className="inline-flex h-11 w-11 items-center justify-center text-base text-(--muted) transition-colors hover:text-(--text)!"
               >
                 <FontAwesomeIcon icon={faLinkedin} />
               </a>
@@ -79,7 +79,7 @@ function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="text-base text-(--muted) transition-colors hover:text-(--text)!"
+                className="inline-flex h-11 w-11 items-center justify-center text-base text-(--muted) transition-colors hover:text-(--text)!"
               >
                 <FontAwesomeIcon icon={faInstagram} />
               </a>

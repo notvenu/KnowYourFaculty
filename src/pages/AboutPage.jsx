@@ -3,7 +3,7 @@ import { aboutFaqs, tierScale } from "../data/siteContent.js";
 
 function AboutPage() {
   return (
-    <section className="rounded-xl border border-(--line) bg-(--bg-elev) p-6 sm:p-8">
+    <section className="rounded-2xl border border-(--line) bg-(--bg-elev) p-6 sm:p-8">
       <h1 className="text-3xl font-medium text-(--text)">
         About KnowYourFaculty
       </h1>
@@ -49,13 +49,13 @@ function AboutPage() {
       </div>
 
       <p className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-(--text)">
-        <Link to="/faculty" className="underline-offset-4 hover:underline">
+        <Link to="/faculty" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
           Browse faculty
         </Link>
-        <Link to="/rankings" className="underline-offset-4 hover:underline">
+        <Link to="/rankings" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
           Rankings
         </Link>
-        <Link to="/privacy-policy" className="underline-offset-4 hover:underline">
+        <Link to="/privacy-policy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
           Privacy policy
         </Link>
       </p>

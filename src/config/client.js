@@ -27,7 +27,8 @@ const getEnv = (key) => {
   try {
     return viteEnv[key]();
   } catch {
-    return process.env[key];
+    // eslint-disable-next-line no-undef -- Node fallback for scripts; undefined in the browser
+    return typeof process !== "undefined" ? process.env[key] : undefined;
   }
 };
 

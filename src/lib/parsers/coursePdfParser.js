@@ -24,7 +24,7 @@ function isSlotPart(value) {
 function isSlotToken(value) {
   const token = normalizeSpaces(value)
     .toUpperCase()
-    .replace(/^[\(\[\{]+|[\)\]\},.;:]+$/g, "");
+    .replace(/^[([{]+|[)\]},.;:]+$/g, "");
   if (!token) return false;
   if (/^(TH|ETH|ELA)$/.test(token)) return true;
   return token.split("+").every((part) => isSlotPart(part));
@@ -65,7 +65,7 @@ function stripTrailingTypeMetadata(value) {
 
 function cleanCourseName(value) {
   let name = normalizeSpaces(value);
-  name = name.replace(/^\d+[\.\)]?\s*/, "");
+  name = name.replace(/^\d+[.)]?\s*/, "");
   {
     const parts = normalizeSpaces(name).split(" ").filter(Boolean);
     while (parts.length > 0 && isSlotToken(parts[parts.length - 1])) {
@@ -83,7 +83,7 @@ function cleanCourseName(value) {
   // Remove broader trailing exam/type suffixes like:
   // "Theory 23BCE ALL/23MIS C1+TCC1", "Lab 24CSE C2+TCC2", etc.
   name = name.replace(
-    /\s+(THEORY|LAB|ECS|CAPSTONE|SDP)\b(?=[A-Z0-9\/+\-\s]*\b\d{2}[A-Z]{2,5}\b)[A-Z0-9\/+\-\s]*$/i,
+    /\s+(THEORY|LAB|ECS|CAPSTONE|SDP)\b(?=[A-Z0-9/+\-\s]*\b\d{2}[A-Z]{2,5}\b)[A-Z0-9/+\-\s]*$/i,
     "",
   );
   // Remove trailing metadata tails attached to a final type marker.

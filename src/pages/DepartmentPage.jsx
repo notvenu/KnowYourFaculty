@@ -43,13 +43,13 @@ function DepartmentPage() {
   }, [slug]);
 
   if (state.loading) {
-    return <div className="h-40 animate-pulse rounded-xl bg-(--panel)" />;
+    return <div className="h-40 animate-pulse rounded-2xl bg-(--panel)" />;
   }
   if (!state.name) {
     return (
       <section className="py-10">
-        <h1 className="text-3xl font-medium text-(--text)">Department not found</h1>
-        <Link to="/faculty" className="mt-4 inline-block text-sm underline">
+        <h1 className="text-2xl font-medium text-(--text) sm:text-3xl">Department not found</h1>
+        <Link to="/faculty" className="mt-4 inline-flex min-h-11 items-center text-sm underline">
           Browse all faculty
         </Link>
       </section>
@@ -59,7 +59,7 @@ function DepartmentPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-3xl font-medium text-(--text)">
+        <h1 className="text-2xl font-medium text-(--text) sm:text-3xl">
           {state.name} faculty at VIT-AP
         </h1>
         <p className="mt-2 text-sm text-(--muted)">
@@ -73,7 +73,7 @@ function DepartmentPage() {
           <li key={row.employeeId}>
             <Link
               to={facultyPath(row)}
-              className="block rounded-xl border border-(--line) bg-(--bg-elev) p-4 hover:border-(--muted)"
+              className="block rounded-2xl border border-(--line) bg-(--bg-elev) p-4 hover:border-(--muted)"
             >
               <span className="block font-medium text-(--text)">{row.name}</span>
               <span className="block text-sm text-(--muted)">{row.designation}</span>
@@ -81,7 +81,7 @@ function DepartmentPage() {
           </li>
         ))}
       </ul>
-      <Link to="/faculty" className="inline-block text-sm font-medium underline-offset-4 hover:underline">
+      <Link to="/faculty" className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
         All VIT-AP faculty
       </Link>
     </section>

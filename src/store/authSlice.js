@@ -45,7 +45,8 @@ export const loadCurrentUser = createAsyncThunk(
                 "Your account was deleted after the scheduled timeout.",
             );
           }
-        } catch (deletionError) {
+        } catch {
+          // ignore: best-effort
         }
 
         return user;

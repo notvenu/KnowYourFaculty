@@ -1,7 +1,7 @@
 {
   "name": "KnowYourFaculty: VIT-AP Faculty Reviews & Ratings",
   "short_name": "KnowYourFaculty",
-  "description": "Anonymous VIT-AP faculty reviews and ratings from real students",
+  "description": "VIT-AP (VITAP) faculty ranker: anonymous faculty ratings and reviews from real students",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -88,6 +88,7 @@ class PollService {
         }),
       );
     } catch {
+      // ignore: best-effort
     }
   }
 
@@ -105,6 +106,7 @@ class PollService {
       }
       keysToRemove.forEach((key) => storage.removeItem(key));
     } catch {
+      // ignore: best-effort
     }
   }
 

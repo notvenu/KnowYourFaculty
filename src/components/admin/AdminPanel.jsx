@@ -278,83 +278,96 @@ function AdminPanel() {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-medium text-(--text)">
+    <div className="min-w-0 space-y-8 sm:space-y-10">
+      <header className="flex min-w-0 flex-col gap-2 border-b border-(--line) pb-6">
+        <h1 className="break-words text-2xl font-medium tracking-[-0.03em] text-(--text) sm:text-3xl">
           Admin Dashboard
         </h1>
-        <p className="mt-1 text-sm text-(--muted)">
+        <p className="max-w-2xl text-sm text-(--muted)">
           Manage course uploads, monitor user joins, and moderate reviews and
           ratings.
         </p>
-      </div>
+      </header>
 
       {loading ? (
-        <p className="text-sm font-medium text-(--muted)">Loading</p>
+        <p
+          role="status"
+          className="flex items-center gap-2 text-sm font-medium text-(--muted)"
+        >
+          <span
+            aria-hidden="true"
+            className="size-2 animate-pulse rounded-full bg-(--primary)"
+          />
+          Loading
+        </p>
       ) : null}
       {error ? (
-        <p className="rounded-xl border border-(--danger)/40 bg-(--danger-light) p-4 text-sm font-medium text-(--danger)">
+        <p
+          role="alert"
+          className="break-words rounded-2xl border border-(--danger)/40 bg-(--danger-light) p-4 text-sm font-medium text-(--danger)"
+        >
           {error}
         </p>
       ) : null}
 
       {stats ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {statsCards.map((card) => (
-            <div
+        <section
+          aria-label="Summary"
+          className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
+        >
+          {statsCards.map((card, index) => (
+            <StatTile
               key={card.label}
-              className="rounded-lg border border-(--line) bg-(--bg-elev) p-5 "
-            >
-              <p className="text-xs font-medium text-(--muted)">
-                {card.label}
-              </p>
-              <p className="mt-2 text-2xl font-medium text-(--text)">
-                {card.value}
-              </p>
-            </div>
+              label={card.label}
+              value={card.value}
+              className={
+                index === statsCards.length - 1
+                  ? "col-span-2 lg:col-span-1"
+                  : ""
+              }
+            />
           ))}
-        </div>
+        </section>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border border-(--line) bg-(--bg-elev) p-6 ">
-          <h2 className="mb-4 text-lg font-medium text-(--text)">
-            Upload course PDF
-          </h2>
-          <form onSubmit={handleSubmitCourse} className="space-y-4">
+        <AdminSection title="Upload course PDF">
+          <form onSubmit={handleSubmitCourse} className="flex flex-col gap-4">
             <input
               type="file"
               accept=".pdf,application/pdf"
+              aria-label="Course PDF file"
               onChange={(e) =>
                 setCourseForm((prev) => ({
                   ...prev,
                   file: e.target.files?.[0] || null,
                 }))
               }
-              className="w-full rounded-xl border border-(--line) bg-(--panel) px-4 py-2.5 text-sm text-(--text) file:mr-3 file:rounded-lg file:border-0 file:bg-(--primary) file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
+              className={`${INPUT_BASE} cursor-pointer py-1.5 file:mr-3 file:rounded-md file:border file:border-(--line) file:bg-(--bg-elev) file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-(--text)`}
               required
             />
-            <button
-              type="submit"
-              disabled={uploading}
-              className="rounded-xl bg-(--primary) px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-            >
-              {uploading ? "Parsing..." : "Parse PDF and save courses"}
-            </button>
+            <div>
+              <button
+                type="submit"
+                disabled={uploading}
+                className={`${BTN_PRIMARY} w-full sm:w-auto`}
+              >
+                {uploading ? "Parsing..." : "Parse PDF and save courses"}
+              </button>
+            </div>
             {uploadMessage ? (
-              <p className="text-sm text-(--muted)">{uploadMessage}</p>
+              <p role="status" className="break-words text-sm text-(--muted)">
+                {uploadMessage}
+              </p>
             ) : null}
           </form>
-        </div>
+        </AdminSection>
 
-        <div className="rounded-lg border border-(--line) bg-(--bg-elev) p-6 ">
-          <h2 className="mb-4 text-lg font-medium text-(--text)">
-            Users Joined (Activity Based)
-          </h2>
+        <AdminSection title="Users Joined (Activity Based)">
           {userJoinedSeries.length === 0 ? (
-            <p className="text-sm text-(--muted)">No user activity data yet.</p>
+            <EmptyState>No user activity data yet.</EmptyState>
           ) : (
-            <div className="space-y-3">
+            <div>
               {userJoinedSeries.map((item) => {
                 const maxCount = Math.max(
                   ...userJoinedSeries.map((x) => x.count),
@@ -365,40 +378,24 @@ function AdminPanel() {
                   Math.round((item.count / maxCount) * 100),
                 );
                 return (
-                  <div
+                  <BarRow
                     key={item.date}
-                    className="rounded-xl border border-(--line) bg-(--panel) px-4 py-3"
-                  >
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-medium text-(--muted)">
-                        {item.date}
-                      </span>
-                      <span className="text-sm font-medium text-(--accent-text)">
-                        {item.count}
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-(--bg)">
-                      <div
-                        className="h-2 rounded-(--radius) bg-(--primary)"
-                        style={{ width: `${width}%` }}
-                      />
-                    </div>
-                  </div>
+                    label={item.date}
+                    value={item.count}
+                    percent={width}
+                  />
                 );
               })}
             </div>
           )}
-        </div>
+        </AdminSection>
       </div>
 
-      <div className="rounded-lg border border-(--line) bg-(--bg-elev) p-6 ">
-        <h2 className="mb-4 text-lg font-medium text-(--text)">
-          Ratings Distribution
-        </h2>
+      <AdminSection title="Ratings Distribution">
         {feedbackEntries.length === 0 ? (
-          <p className="text-sm text-(--muted)">No ratings yet.</p>
+          <EmptyState>No ratings yet.</EmptyState>
         ) : (
-          <div className="space-y-2">
+          <div>
             {[5, 4, 3, 2, 1].map((rating) => {
               const maxCount = Math.max(
                 ...Object.values(ratingDistribution),
@@ -407,222 +404,162 @@ function AdminPanel() {
               const count = ratingDistribution[rating] || 0;
               const width = Math.max(4, Math.round((count / maxCount) * 100));
               return (
-                <div
+                <BarRow
                   key={rating}
-                  className="rounded-xl border border-(--line) bg-(--panel) px-4 py-3"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium text-(--text)">
-                      {rating} Star
-                    </span>
-                    <span className="text-sm font-medium text-(--accent-text)">
-                      {count}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-(--bg)">
-                    <div
-                      className="h-2 rounded-(--radius) bg-(--primary)"
-                      style={{ width: `${width}%` }}
-                    />
-                  </div>
-                </div>
+                  label={`${rating} Star`}
+                  value={count}
+                  percent={width}
+                />
               );
             })}
           </div>
         )}
-      </div>
+      </AdminSection>
 
-      <div className="rounded-lg border border-(--line) bg-(--bg-elev) p-6 ">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-medium text-(--text)">
-            Reviews and Ratings
-          </h2>
-          <div className="flex items-center gap-2">
-            {["all", "reviews", "ratings"].map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setEntryFilter(filter)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
-                  entryFilter === filter
-                    ? "bg-(--primary) text-white"
-                    : "bg-(--panel) text-(--muted)"
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {filteredEntries.length === 0 ? (
-          <p className="text-sm text-(--muted)">No matching entries.</p>
-        ) : (
-          <div className="space-y-2">
-            {totalEntryPages > 1 ? (
-              <div className="flex flex-wrap items-center justify-center gap-3 pb-2">
-                <button
-                  type="button"
-                  onClick={() => setEntryPage((p) => Math.max(1, p - 1))}
-                  disabled={entryPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span className="text-xs text-(--muted)">
-                  Page {entryPage} of {totalEntryPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEntryPage((p) => Math.min(totalEntryPages, p + 1))
-                  }
-                  disabled={entryPage >= totalEntryPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            ) : null}
-            {paginatedEntries.map((entry) => {
-              const facultyId = String(entry?.facultyId || "").trim();
-              const facultyName =
-                facultyNameMap[facultyId] || `Faculty ${facultyId || "N/A"}`;
-              const userId = String(entry?.userId || "").trim();
-              const userLabel = userId || "N/A";
-              const hasReview = String(entry?.review || "").trim().length > 0;
-              const avgRating = getRowAverageRating(entry);
-
+      <AdminSection
+        title="Reviews and Ratings"
+        actions={
+          <div
+            role="group"
+            aria-label="Filter entries"
+            className="flex w-full gap-1 rounded-(--radius) border border-(--line) bg-(--bg) p-1 sm:w-auto"
+          >
+            {["all", "reviews", "ratings"].map((filter) => {
+              const active = entryFilter === filter;
               return (
-                <div
-                  key={entry.$id}
-                  className="flex flex-col gap-2 rounded-xl border border-(--line) bg-(--panel) px-4 py-3 text-sm"
+                <button
+                  key={filter}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setEntryFilter(filter)}
+                  className={`min-h-11 flex-1 whitespace-nowrap rounded-md px-3 text-xs font-medium capitalize sm:min-h-9 sm:flex-none ${FOCUS_RING} ${
+                    active
+                      ? "bg-(--bg-elev) text-(--text) shadow-(--shadow)"
+                      : "text-(--muted) hover:text-(--text)"
+                  }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-(--text)">
-                      {facultyName}
-                    </span>
-                    <span className="text-xs text-(--muted)">
-                      {formatDateTime(entry?.updatedAt || entry?.createdAt)}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-(--bg) px-2 py-1 text-xs text-(--muted)">
-                      User: {userLabel}
-                    </span>
-                    {hasReview ? (
-                      <span className="rounded-md bg-(--success-light) px-2 py-1 text-xs font-medium text-(--success)">
-                        Review
-                      </span>
-                    ) : null}
-                    {Number.isFinite(avgRating) ? (
-                      <span className="rounded-md bg-(--warning-light) px-2 py-1 text-xs font-medium text-(--warning)">
-                        Rating {avgRating.toFixed(1)}
-                      </span>
-                    ) : null}
-                  </div>
-                  {hasReview ? (
-                    <p className="line-clamp-2 text-xs text-(--muted)">
-                      {entry.review}
-                    </p>
-                  ) : null}
-                  <div className="flex justify-end">
+                  {filter}
+                </button>
+              );
+            })}
+          </div>
+        }
+      >
+        {filteredEntries.length === 0 ? (
+          <EmptyState>No matching entries.</EmptyState>
+        ) : (
+          <div className="space-y-4">
+            {totalEntryPages > 1 ? (
+              <Pagination
+                page={entryPage}
+                totalPages={totalEntryPages}
+                onPrevious={() => setEntryPage((p) => Math.max(1, p - 1))}
+                onNext={() =>
+                  setEntryPage((p) => Math.min(totalEntryPages, p + 1))
+                }
+              />
+            ) : null}
+            <ul className="divide-y divide-(--line)">
+              {paginatedEntries.map((entry) => {
+                const facultyId = String(entry?.facultyId || "").trim();
+                const facultyName =
+                  facultyNameMap[facultyId] || `Faculty ${facultyId || "N/A"}`;
+                const userId = String(entry?.userId || "").trim();
+                const userLabel = userId || "N/A";
+                const hasReview = String(entry?.review || "").trim().length > 0;
+                const avgRating = getRowAverageRating(entry);
+
+                return (
+                  <li
+                    key={entry.$id}
+                    className="flex min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                  >
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <p className="min-w-0 break-words text-sm font-medium text-(--text)">
+                          {facultyName}
+                        </p>
+                        <span className="font-mono text-xs text-(--muted)">
+                          {formatDateTime(entry?.updatedAt || entry?.createdAt)}
+                        </span>
+                      </div>
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <Badge className="max-w-full break-all">
+                          User: {userLabel}
+                        </Badge>
+                        {hasReview ? <Badge tone="success">Review</Badge> : null}
+                        {Number.isFinite(avgRating) ? (
+                          <Badge tone="warning">
+                            Rating {avgRating.toFixed(1)}
+                          </Badge>
+                        ) : null}
+                      </div>
+                      {hasReview ? (
+                        <p className="line-clamp-2 break-words text-sm text-(--muted)">
+                          {entry.review}
+                        </p>
+                      ) : null}
+                    </div>
                     <button
                       type="button"
                       onClick={() => requestDeleteEntry(entry)}
-                      className="rounded-lg bg-(--danger) px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                      className={`${BTN_DANGER} w-full shrink-0 sm:w-auto`}
                     >
                       Delete Entry
                     </button>
-                  </div>
-                </div>
-              );
-            })}
+                  </li>
+                );
+              })}
+            </ul>
             {totalEntryPages > 1 ? (
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEntryPage((p) => Math.max(1, p - 1))}
-                  disabled={entryPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span className="text-xs text-(--muted)">
-                  Page {entryPage} of {totalEntryPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEntryPage((p) => Math.min(totalEntryPages, p + 1))
-                  }
-                  disabled={entryPage >= totalEntryPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
+              <Pagination
+                page={entryPage}
+                totalPages={totalEntryPages}
+                onPrevious={() => setEntryPage((p) => Math.max(1, p - 1))}
+                onNext={() =>
+                  setEntryPage((p) => Math.min(totalEntryPages, p + 1))
+                }
+              />
             ) : null}
           </div>
         )}
-      </div>
+      </AdminSection>
 
-      {/* Website Feedback Section */}
-      <div className="rounded-lg border border-(--line) bg-(--bg-elev) p-6 ">
-        <h2 className="mb-4 text-lg font-medium text-(--text)">
-          Website Feedback
-        </h2>
+      <AdminSection title="Website Feedback">
         {websiteFeedbacks.length === 0 ? (
-          <p className="text-sm text-(--muted)">
-            No website feedback submitted yet.
-          </p>
+          <EmptyState>No website feedback submitted yet.</EmptyState>
         ) : (
-          <>
+          <div className="space-y-6">
             {/* Summary stats */}
-            <div className="mb-4 grid gap-3 sm:grid-cols-3">
-              {(() => {
-                const total = websiteFeedbacks.length;
-                const avg =
-                  websiteFeedbacks.reduce(
-                    (s, r) => s + (Number(r.rating) || 0),
-                    0,
-                  ) / total;
-                const withSuggestions = websiteFeedbacks.filter((r) =>
-                  String(r.suggestions || "").trim(),
-                ).length;
-                return (
-                  <>
-                    <div className="rounded-xl border border-(--line) bg-(--panel) px-4 py-3 text-center">
-                      <p className="text-xs font-medium text-(--muted)">
-                        Submissions
-                      </p>
-                      <p className="mt-1 text-xl font-medium text-(--text)">
-                        {total}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-(--line) bg-(--panel) px-4 py-3 text-center">
-                      <p className="text-xs font-medium text-(--muted)">
-                        Avg Rating
-                      </p>
-                      <p className="mt-1 text-xl font-medium text-(--text)">
-                        {avg.toFixed(1)} / 5
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-(--line) bg-(--panel) px-4 py-3 text-center">
-                      <p className="text-xs font-medium text-(--muted)">
-                        With Suggestions
-                      </p>
-                      <p className="mt-1 text-xl font-medium text-(--text)">
-                        {withSuggestions}
-                      </p>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
+            {(() => {
+              const total = websiteFeedbacks.length;
+              const avg =
+                websiteFeedbacks.reduce(
+                  (s, r) => s + (Number(r.rating) || 0),
+                  0,
+                ) / total;
+              const withSuggestions = websiteFeedbacks.filter((r) =>
+                String(r.suggestions || "").trim(),
+              ).length;
+              return (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <StatTile inset label="Submissions" value={total} />
+                  <StatTile
+                    inset
+                    label="Avg Rating"
+                    value={`${avg.toFixed(1)} / 5`}
+                  />
+                  <StatTile
+                    inset
+                    label="With Suggestions"
+                    value={withSuggestions}
+                  />
+                </div>
+              );
+            })()}
 
             {/* Rating distribution */}
-            <div className="mb-4 space-y-1">
+            <div>
               {[5, 4, 3, 2, 1].map((star) => {
                 const count = websiteFeedbacks.filter(
                   (r) => Number(r.rating) === star,
@@ -640,20 +577,13 @@ function AdminPanel() {
                     ? 0
                     : Math.max(4, Math.round((count / maxCount) * 100));
                 return (
-                  <div key={star} className="flex items-center gap-3">
-                    <span className="w-10 text-right text-xs text-(--muted)">
-                      {star} ★
-                    </span>
-                    <div className="flex-1 h-2 rounded-full bg-(--bg)">
-                      <div
-                        className="h-2 rounded-full bg-(--warning)"
-                        style={{ width: `${width}%` }}
-                      />
-                    </div>
-                    <span className="w-6 text-xs font-medium text-(--text)">
-                      {count}
-                    </span>
-                  </div>
+                  <BarRow
+                    key={star}
+                    label={`${star} ★`}
+                    value={count}
+                    percent={width}
+                    barClass="bg-(--warning)"
+                  />
                 );
               })}
             </div>
@@ -671,148 +601,121 @@ function AdminPanel() {
                 safeWfPage * WF_PER_PAGE,
               );
               return (
-                <div className="space-y-2">
+                <div className="space-y-4">
                   {totalWfPages > 1 ? (
-                    <div className="flex flex-wrap items-center justify-center gap-3 pb-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWebsiteFeedbackPage((p) => Math.max(1, p - 1))
-                        }
-                        disabled={safeWfPage <= 1}
-                        className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                      >
-                        Previous
-                      </button>
-                      <span className="text-xs text-(--muted)">
-                        Page {safeWfPage} of {totalWfPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWebsiteFeedbackPage((p) =>
-                            Math.min(totalWfPages, p + 1),
-                          )
-                        }
-                        disabled={safeWfPage >= totalWfPages}
-                        className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                      >
-                        Next
-                      </button>
-                    </div>
+                    <Pagination
+                      page={safeWfPage}
+                      totalPages={totalWfPages}
+                      onPrevious={() =>
+                        setWebsiteFeedbackPage((p) => Math.max(1, p - 1))
+                      }
+                      onNext={() =>
+                        setWebsiteFeedbackPage((p) =>
+                          Math.min(totalWfPages, p + 1),
+                        )
+                      }
+                    />
                   ) : null}
-                  {pagedWf.map((fb) => {
-                    const hasSuggestions =
-                      String(fb.suggestions || "").trim().length > 0;
-                    const rating = Number(fb.rating) || 0;
-                    return (
-                      <div
-                        key={fb.id}
-                        className="rounded-xl border border-(--line) bg-(--panel) p-4 text-sm"
-                      >
-                        {/* Top row: stars + date */}
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <div className="flex items-center gap-1.5">
-                            <div className="flex gap-0.5">
-                              {[1, 2, 3, 4, 5].map((s) => (
-                                <span
-                                  key={s}
-                                  className={`text-lg leading-none ${s <= rating ? "text-(--warning)" : "text-(--line)"}`}
-                                >
-                                  ★
-                                </span>
-                              ))}
+                  <ul className="divide-y divide-(--line)">
+                    {pagedWf.map((fb) => {
+                      const hasSuggestions =
+                        String(fb.suggestions || "").trim().length > 0;
+                      const rating = Number(fb.rating) || 0;
+                      return (
+                        <li key={fb.id} className="min-w-0 space-y-3 py-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <div
+                                role="img"
+                                aria-label={`${rating} out of 5 stars`}
+                                className="flex gap-0.5"
+                              >
+                                {[1, 2, 3, 4, 5].map((s) => (
+                                  <span
+                                    key={s}
+                                    aria-hidden="true"
+                                    className={`text-base leading-none ${s <= rating ? "text-(--warning)" : "text-(--line)"}`}
+                                  >
+                                    ★
+                                  </span>
+                                ))}
+                              </div>
+                              <span className="font-mono text-xs font-medium tabular-nums text-(--muted)">
+                                {rating}/5
+                              </span>
                             </div>
-                            <span className="text-xs font-medium text-(--muted)">
-                              {rating}/5
+                            <span className="font-mono text-xs text-(--muted)">
+                              {formatDateTime(fb.created_at)}
                             </span>
                           </div>
-                          <span className="text-xs text-(--muted) shrink-0">
-                            {formatDateTime(fb.created_at)}
-                          </span>
-                        </div>
-                        {/* Meta row: email + page */}
-                        <div className="flex flex-wrap items-center gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-(--bg) border border-(--line) px-3 py-1 text-xs font-medium text-(--text)">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="w-3 h-3 text-(--muted)"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-                              <polyline points="22,6 12,12 2,6" />
-                            </svg>
-                            {fb.user_email ||
-                              fb.app_user_id ||
-                              fb.auth_user_id?.slice(0, 8) ||
-                              "N/A"}
-                          </span>
-                          {fb.page_path ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-(--bg) border border-(--line) px-3 py-1 text-xs font-medium text-(--muted)">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <Badge className="max-w-full break-all">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="w-3 h-3"
+                                className="size-3 shrink-0 text-(--muted)"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
+                                aria-hidden="true"
                               >
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+                                <polyline points="22,6 12,12 2,6" />
                               </svg>
-                              {fb.page_path}
-                            </span>
-                          ) : null}
-                        </div>
-                        {/* Suggestions */}
-                        <div
-                          className={`rounded-lg px-3 py-2.5 text-xs ${hasSuggestions ? "bg-(--bg) text-(--text)" : "text-(--muted)"}`}
-                        >
-                          {hasSuggestions
-                            ? fb.suggestions
-                            : "No suggestions provided."}
-                        </div>
-                      </div>
-                    );
-                  })}
+                              {fb.user_email ||
+                                fb.app_user_id ||
+                                fb.auth_user_id?.slice(0, 8) ||
+                                "N/A"}
+                            </Badge>
+                            {fb.page_path ? (
+                              <Badge className="max-w-full break-all text-(--muted)">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="size-3 shrink-0"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                {fb.page_path}
+                              </Badge>
+                            ) : null}
+                          </div>
+                          <p
+                            className={`break-words rounded-(--radius) px-3 py-2.5 text-sm ${hasSuggestions ? "bg-(--bg) text-(--text)" : "text-(--muted)"}`}
+                          >
+                            {hasSuggestions
+                              ? fb.suggestions
+                              : "No suggestions provided."}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ul>
                   {totalWfPages > 1 ? (
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWebsiteFeedbackPage((p) => Math.max(1, p - 1))
-                        }
-                        disabled={safeWfPage <= 1}
-                        className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                      >
-                        Previous
-                      </button>
-                      <span className="text-xs text-(--muted)">
-                        Page {safeWfPage} of {totalWfPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWebsiteFeedbackPage((p) =>
-                            Math.min(totalWfPages, p + 1),
-                          )
-                        }
-                        disabled={safeWfPage >= totalWfPages}
-                        className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
-                      >
-                        Next
-                      </button>
-                    </div>
+                    <Pagination
+                      page={safeWfPage}
+                      totalPages={totalWfPages}
+                      onPrevious={() =>
+                        setWebsiteFeedbackPage((p) => Math.max(1, p - 1))
+                      }
+                      onNext={() =>
+                        setWebsiteFeedbackPage((p) =>
+                          Math.min(totalWfPages, p + 1),
+                        )
+                      }
+                    />
                   ) : null}
                 </div>
               );
             })()}
-          </>
+          </div>
         )}
-      </div>
+      </AdminSection>
 
       <ConfirmOverlay
         open={showUploadConfirm}
@@ -840,6 +743,114 @@ function AdminPanel() {
         danger
       />
     </div>
+  );
+}
+
+// Presentation tokens: 44px touch targets on mobile, 40px from sm up.
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-elev)";
+const CONTROL_BASE =
+  "min-h-11 rounded-(--radius) text-sm sm:min-h-10 " + FOCUS_RING;
+const BTN_BASE = `inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 font-medium disabled:cursor-not-allowed disabled:opacity-50 ${CONTROL_BASE}`;
+const BTN_PRIMARY = `${BTN_BASE} bg-(--primary) text-white hover:opacity-90`;
+const BTN_SECONDARY = `${BTN_BASE} border border-(--line) bg-(--panel) text-(--text) hover:border-(--muted)`;
+const BTN_DANGER = `${BTN_BASE} border border-(--danger)/50 bg-transparent text-(--danger) hover:bg-(--danger-light)`;
+const INPUT_BASE = `w-full border border-(--line) bg-(--panel) px-3 text-(--text) ${CONTROL_BASE}`;
+
+const BADGE_TONES = {
+  neutral: "border-(--line) bg-(--bg) text-(--muted)",
+  success: "border-(--success)/30 bg-(--success-light) text-(--success)",
+  warning: "border-(--warning)/30 bg-(--warning-light) text-(--warning)",
+};
+
+function Badge({ tone = "neutral", className = "", children }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone]} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function StatTile({ label, value, inset = false, className = "" }) {
+  return (
+    <div
+      className={`min-w-0 rounded-2xl border border-(--line) p-4 sm:p-5 ${inset ? "bg-(--bg)" : "bg-(--bg-elev)"} ${className}`}
+    >
+      <p className="truncate text-xs font-medium text-(--muted)">{label}</p>
+      <p className="mt-2 break-words font-mono text-2xl font-medium tabular-nums text-(--text)">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function AdminSection({ title, actions = null, children }) {
+  return (
+    <section className="min-w-0 rounded-2xl border border-(--line) bg-(--bg-elev) p-4 sm:p-6">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="min-w-0 text-lg font-medium text-(--text)">{title}</h2>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function BarRow({ label, value, percent, barClass = "bg-(--primary)" }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 border-b border-(--line) py-3 last:border-b-0">
+      <span className="w-20 shrink-0 truncate font-mono text-xs text-(--muted) sm:w-24 sm:text-sm">
+        {label}
+      </span>
+      <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-(--panel)">
+        <div
+          className={`h-full rounded-full ${barClass}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <span className="w-10 shrink-0 text-right font-mono text-sm font-medium tabular-nums text-(--text)">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function EmptyState({ children }) {
+  return (
+    <p className="rounded-xl border border-dashed border-(--line) px-4 py-6 text-center text-sm text-(--muted)">
+      {children}
+    </p>
+  );
+}
+
+function Pagination({ page, totalPages, onPrevious, onNext }) {
+  return (
+    <nav
+      aria-label="Pagination"
+      className="grid grid-cols-2 items-center gap-3 sm:flex sm:justify-between"
+    >
+      <button
+        type="button"
+        onClick={onPrevious}
+        disabled={page <= 1}
+        className={`${BTN_SECONDARY} w-full sm:w-auto`}
+      >
+        Previous
+      </button>
+      <span className="order-first col-span-2 text-center font-mono text-xs tabular-nums text-(--muted) sm:order-none sm:col-span-1">
+        Page {page} of {totalPages}
+      </span>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={page >= totalPages}
+        className={`${BTN_SECONDARY} w-full sm:w-auto`}
+      >
+        Next
+      </button>
+    </nav>
   );
 }
 

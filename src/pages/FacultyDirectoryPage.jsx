@@ -26,20 +26,6 @@ const RATING_FIELDS = [
   "ecsCapstoneSDPCorrection",
 ];
 
-function getRowOverall(row) {
-  let total = 0;
-  let count = 0;
-  for (const field of RATING_FIELDS) {
-    const value = Number(row?.[field]);
-    if (Number.isFinite(value) && value >= 1 && value <= 5) {
-      total += value;
-      count += 1;
-    }
-  }
-  if (count === 0) return null;
-  return total / count;
-}
-
 function normalizeSearchText(value) {
   return String(value ?? "")
     .trim()
@@ -73,7 +59,7 @@ function FacultyDirectorySkeletonCards() {
       {Array.from({ length: 10 }).map((_, index) => (
         <div
           key={`faculty-directory-skeleton-${index}`}
-          className="animate-pulse rounded-xl border border-(--line) bg-(--bg-elev) p-4"
+          className="animate-pulse rounded-2xl border border-(--line) bg-(--bg-elev) p-4"
         >
           <div className="mb-3 h-4 w-3/4 rounded bg-(--panel)" />
           <div className="mb-2 h-3 w-1/2 rounded bg-(--panel)" />
@@ -360,24 +346,25 @@ function FacultyDirectoryPage({ currentUser }) {
         </p>
       </section>
 
-      <section className="rounded-xl border border-(--line) bg-(--bg-elev) p-3 sm:p-4 md:p-5">
+      <section className="rounded-2xl border border-(--line) bg-(--bg-elev) p-3 sm:p-4 md:p-5">
         {/* Search Bar and Filter Toggle */}
         <div className="flex flex-row items-center gap-2 sm:gap-3">
           <div className="relative min-w-0 flex-1">
             <input
               type="text"
               placeholder="Search faculty name"
+              aria-label="Search faculty name"
               value={filters.search}
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, search: e.target.value }))
               }
-              className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 sm:px-4 py-2 sm:py-3 pr-10 text-sm outline-none focus:border-(--primary)"
+              className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 sm:px-4 py-2 sm:py-3 pr-11 text-sm outline-none focus:border-(--primary)"
             />
             {String(filters.search || "").trim() ? (
               <button
                 type="button"
                 onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-(--muted) hover:text-(--text)"
+                className="absolute right-0 top-0 flex h-full w-11 items-center justify-center rounded-(--radius) text-(--muted) hover:text-(--text)"
                 aria-label="Clear search"
               >
                 <FontAwesomeIcon icon={faXmark} />
@@ -387,13 +374,15 @@ function FacultyDirectoryPage({ currentUser }) {
           <button
             type="button"
             onClick={() => setShowFilterPanel((prev) => !prev)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-(--radius) border border-(--line) bg-(--panel) px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-(--text) btn-slide"
+            aria-expanded={showFilterPanel}
+            aria-haspopup="dialog"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-(--radius) border border-(--line) bg-(--panel) px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-(--text) btn-slide"
             style={{ "--fill": "var(--panel-dark)" }}
           >
             <span aria-hidden className="inline-flex items-center">
               <FontAwesomeIcon icon={faFilter} className="text-xs sm:text-sm" />
             </span>
-            <span className="hidden lg:inline">Filters</span>
+            <span className="sr-only lg:not-sr-only">Filters</span>
             {activeFilterCount > 0 ? (
               <span className="rounded-(--radius) bg-(--primary) px-2 sm:px-2.5 py-0.5 text-xs sm:text-xs font-medium text-white">
                 {activeFilterCount}
@@ -408,13 +397,18 @@ function FacultyDirectoryPage({ currentUser }) {
               className="fixed inset-0 z-40 bg-black/40"
               onClick={() => setShowFilterPanel(false)}
             />
-            <div className="fixed left-1/2 top-1/2 z-50 w-11/12 max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-(--line) bg-(--bg-elev) p-4 shadow-(--shadow-pop) sm:p-5">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filters"
+              className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-11/12 max-w-4xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-(--line) bg-(--bg-elev) p-4 shadow-(--shadow-pop) sm:p-5"
+            >
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-medium text-(--text)">Filters</h3>
                 <button
                   type="button"
                   onClick={() => setShowFilterPanel(false)}
-                  className="text-xl text-(--muted) hover:text-(--text)"
+                  className="-mr-2 flex size-11 items-center justify-center rounded-(--radius) text-xl text-(--muted) hover:text-(--text)"
                   aria-label="Close filters"
                 >
                   <FontAwesomeIcon icon={faXmark} />
@@ -424,13 +418,14 @@ function FacultyDirectoryPage({ currentUser }) {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-4">
                 <select
                   value={filters.department}
+                  aria-label="Department"
                   onChange={(e) =>
                     setFilters((prev) => ({
                       ...prev,
                       department: e.target.value,
                     }))
                   }
-                  className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
                 >
                   <option value="all">All departments</option>
                   {departments.map((dept) => (
@@ -443,10 +438,11 @@ function FacultyDirectoryPage({ currentUser }) {
                 {hasUser ? (
                   <select
                     value={filters.tier}
+                    aria-label="Tier"
                     onChange={(e) =>
                       setFilters((prev) => ({ ...prev, tier: e.target.value }))
                     }
-                    className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
+                    className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
                   >
                     <option value="all">All tiers</option>
                     {Object.entries(TIER_SYSTEM).map(([tier, info]) => (
@@ -459,10 +455,11 @@ function FacultyDirectoryPage({ currentUser }) {
 
                 <select
                   value={filters.sortBy}
+                  aria-label="Sort by"
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, sortBy: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
                 >
                   <option value="none">No sort</option>
                   <option value="rating-high">Rating, high to low</option>
@@ -471,7 +468,7 @@ function FacultyDirectoryPage({ currentUser }) {
                   <option value="za">Name, Z to A</option>
                 </select>
 
-                <label className="flex items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm cursor-pointer hover:bg-(--bg-elev) transition-colors">
+                <label className="flex min-h-11 items-center gap-2 rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 text-sm cursor-pointer hover:bg-(--bg-elev) transition-colors">
                   <input
                     type="checkbox"
                     checked={filters.topRated}
@@ -489,7 +486,7 @@ function FacultyDirectoryPage({ currentUser }) {
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm cursor-pointer hover:bg-(--bg-elev) transition-colors">
+                <label className="flex min-h-11 items-center gap-2 rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 text-sm cursor-pointer hover:bg-(--bg-elev) transition-colors">
                   <input
                     type="checkbox"
                     checked={filters.notRated}
@@ -509,6 +506,7 @@ function FacultyDirectoryPage({ currentUser }) {
                   <input
                     type="text"
                     placeholder="Filter by course"
+                    aria-label="Filter by course"
                     value={
                       selectedCourse
                         ? `${selectedCourse.courseCode} - ${selectedCourse.courseName}`
@@ -518,7 +516,7 @@ function FacultyDirectoryPage({ currentUser }) {
                       setSelectedCourse(null);
                       setCourseQuery(e.target.value);
                     }}
-                    className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 pr-10 text-sm outline-none focus:border-(--primary)"
+                    className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2.5 pr-11 text-sm outline-none focus:border-(--primary)"
                   />
                   {String(courseQuery || "").trim() || selectedCourse ? (
                     <button
@@ -528,14 +526,14 @@ function FacultyDirectoryPage({ currentUser }) {
                         setCourseQuery("");
                         setCourseSuggestions([]);
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-(--muted) hover:text-(--text)"
+                      className="absolute right-0 top-0 flex h-full w-11 items-center justify-center rounded-(--radius) text-(--muted) hover:text-(--text)"
                       aria-label="Clear course search"
                     >
                       <FontAwesomeIcon icon={faXmark} />
                     </button>
                   ) : null}
                   {courseSuggestions.length > 0 ? (
-                    <div className="absolute z-20 mt-1 max-h-52 w-full overflow-auto rounded-xl border border-(--line) bg-(--bg) shadow-(--shadow-pop)">
+                    <div className="absolute z-20 mt-1 max-h-52 w-full overflow-auto rounded-(--radius) border border-(--line) bg-(--bg) shadow-(--shadow-pop)">
                       {courseSuggestions.map((course) => (
                         <button
                           key={course.$id}
@@ -558,7 +556,7 @@ function FacultyDirectoryPage({ currentUser }) {
               <button
                 type="button"
                 onClick={() => setShowFilterPanel(false)}
-                className="mt-5 w-full rounded-lg bg-(--primary) px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+                className="mt-5 min-h-11 w-full rounded-(--radius) bg-(--primary) px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
               >
                 Apply filters
               </button>
@@ -567,14 +565,14 @@ function FacultyDirectoryPage({ currentUser }) {
         ) : null}
 
         {selectedCourse ? (
-          <div className="mt-3 flex items-center gap-2 text-xs text-(--muted)">
-            <span className="rounded-lg border border-(--line) bg-(--panel) px-3 py-1">
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-(--muted)">
+            <span className="rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-1">
               Course {selectedCourse.courseCode}
             </span>
             <button
               type="button"
               onClick={() => setSelectedCourse(null)}
-              className="rounded-lg border border-(--line) px-3 py-1 hover:border-(--muted)"
+              className="min-h-9 rounded-(--radius) border border-(--line) px-3 py-1 hover:border-(--muted)"
             >
               Clear course
             </button>
@@ -583,7 +581,7 @@ function FacultyDirectoryPage({ currentUser }) {
       </section>
 
       {error ? (
-        <p className="rounded-lg bg-(--danger-light) p-3 text-sm text-(--danger)">{error}</p>
+        <p role="alert" className="rounded-(--radius) bg-(--danger-light) p-3 text-sm text-(--danger)">{error}</p>
       ) : null}
       {loading ? (
         <div className="h-4 w-40 animate-pulse rounded bg-(--panel)" />
@@ -599,7 +597,7 @@ function FacultyDirectoryPage({ currentUser }) {
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
             style={{ "--fill": "var(--panel-dark)" }}
           >
             Previous
@@ -611,7 +609,7 @@ function FacultyDirectoryPage({ currentUser }) {
             type="button"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
             style={{ "--fill": "var(--panel-dark)" }}
           >
             Next
@@ -643,13 +641,19 @@ function FacultyDirectoryPage({ currentUser }) {
         </section>
       )}
 
+      {!loading && !error && filteredFaculty.length === 0 ? (
+        <p className="rounded-2xl border border-(--line) bg-(--bg-elev) p-8 text-center text-sm text-(--muted)">
+          No faculty match these filters. Clear the search or filters to see everyone.
+        </p>
+      ) : null}
+
       {totalPages > 1 ? (
         <div className="flex flex-wrap items-center justify-center gap-3 pt-8">
           <button
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
             style={{ "--fill": "var(--panel-dark)" }}
           >
             Previous
@@ -661,7 +665,7 @@ function FacultyDirectoryPage({ currentUser }) {
             type="button"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
             style={{ "--fill": "var(--panel-dark)" }}
           >
             Next

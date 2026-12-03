@@ -91,6 +91,12 @@ export function getTierTextColor(tier) {
   return `color-mix(in srgb, ${getTierColor(tier)} 62%, var(--text))`;
 }
 
+// Text on a solid tier-coloured badge: white only where it reaches WCAG AA 4.5:1 (Rod-God #dc2626 = 4.83),
+// otherwise ink #1f1c18 (S 5.15, L 5.49, M 5.78, R 4.77 on their colours; white is 3.3 to 3.6 on those).
+export function getTierBadgeTextColor(tier) {
+  return tier === "D" ? "#ffffff" : "#1f1c18";
+}
+
 export function getTierLabel(tier) {
   return TIER_SYSTEM[tier]?.label || TIER_SYSTEM.B.label;
 }

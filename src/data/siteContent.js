@@ -32,6 +32,14 @@ export const trust = [
 
 export const faqs = [
   {
+    q: "What is the VIT-AP faculty ranker?",
+    a: "The faculty ranker on KnowYourFaculty orders VIT-AP (VITAP) professors by the anonymous ratings students give them, so you can see who is strict, who is lenient and who teaches well before course registration.",
+  },
+  {
+    q: "Where can I check VIT-AP faculty ratings and reviews?",
+    a: "Open the faculty directory to search any VIT-AP professor by name, department or course. Each profile shows separate theory, lab and ECS ratings plus written reviews from students who took their class.",
+  },
+  {
     q: "Do I need to sign in to view data?",
     a: "No. Faculty ratings and reviews are public. Sign in is only required to verify VIT-AP students before they submit feedback.",
   },
@@ -69,6 +77,10 @@ export const aboutFaqs = [
     a: "Each rated field (teaching, attendance strictness, class quality, correction fairness, lab support, lab correction, lab attendance and ECS review and marking) is averaged across all student ratings. The theory, lab and ECS scores are averages of their own fields, and the overall score is the average of every rated field.",
   },
   {
+    q: "Is KnowYourFaculty official or affiliated with VIT-AP University?",
+    a: "No. KnowYourFaculty is an independent, student-run project and is not affiliated with or endorsed by VIT-AP University (VIT Amaravati). Ratings are opinions shared by students.",
+  },
+  {
     q: "How do I find the strictest or most lenient professor at VIT-AP?",
     a: "Open the Faculty Rankings page to see faculty ordered by their overall student rating, or open any faculty profile to see the separate theory, lab and ECS scores.",
   },
@@ -84,3 +96,12 @@ export const tierScale = [
 
 export const SITE_NAME = "KnowYourFaculty";
 export const INSTITUTION = "VIT-AP";
+
+// Spellings students actually search for; used in structured data and descriptions, never as visible keyword lists.
+export const SITE_ALIASES = [
+  "Know Your Faculty",
+  "VIT-AP Faculty Ranker",
+  "VITAP Faculty Rating",
+  "VIT AP Faculty Review",
+  "VIT Amaravati Faculty Ratings",
+];

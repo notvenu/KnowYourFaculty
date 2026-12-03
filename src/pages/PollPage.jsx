@@ -546,16 +546,16 @@ export default function PollPage() {
       <div
         key={poll.$id}
         id={`poll-${poll.$id}`}
-        className="bg-(--card) rounded-lg p-4 sm:p-6 border border-(--border)"
+        className="bg-(--card) rounded-2xl p-4 sm:p-6 border border-(--border)"
       >
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-4">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <FontAwesomeIcon
                 icon={poll.facultyId ? faUser : faBook}
                 className="text-(--accent-text) text-sm sm:text-base"
               />
-              <h3 className="text-base sm:text-lg font-medium text-(--text)">
+              <h3 className="break-words text-base sm:text-lg font-medium text-(--text)">
                 {poll.facultyId
                   ? getFacultyName(poll.facultyId)
                   : getCourseName(poll.courseId)}
@@ -625,7 +625,7 @@ export default function PollPage() {
                 key={option.value}
                 onClick={() => isActive && handleVote(poll.$id, option.value)}
                 disabled={!isActive || isVotePending}
-                className={`w-full relative overflow-hidden rounded-lg border-2 transition-colors ${
+                className={`w-full relative overflow-hidden rounded-(--radius) border-2 transition-colors ${
                   isUserVote
                     ? "border-(--primary) bg-(--primary-soft)"
                     : "border-(--border) hover:border-(--muted)"
@@ -672,7 +672,7 @@ export default function PollPage() {
             <button
               type="button"
               onClick={() => handleSharePoll(poll)}
-              className="px-2 sm:px-3 py-1 sm:py-1.5 rounded text-xs font-medium transition-colors hover:bg-(--secondary) flex items-center gap-1 sm:gap-2 shrink-0"
+              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 justify-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-(--radius) text-xs font-medium transition-colors hover:bg-(--secondary) flex items-center gap-1 sm:gap-2 shrink-0"
               title="Share poll"
             >
               <FontAwesomeIcon
@@ -688,7 +688,7 @@ export default function PollPage() {
                 onClick={() =>
                   handleTogglePollStatus(poll.$id, poll.isActive, poll)
                 }
-                className="px-2 sm:px-3 py-1 sm:py-1.5 rounded text-xs font-medium transition-colors hover:bg-(--secondary) flex items-center gap-1 sm:gap-2 shrink-0"
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 justify-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-(--radius) text-xs font-medium transition-colors hover:bg-(--secondary) flex items-center gap-1 sm:gap-2 shrink-0"
                 title={poll.isActive ? "Deactivate poll" : "Activate poll"}
               >
                 <FontAwesomeIcon
@@ -717,16 +717,16 @@ export default function PollPage() {
       <div
         key={poll.$id}
         id={`poll-${poll.$id}`}
-        className="bg-(--card) rounded-lg p-4 sm:p-6 border border-(--border)"
+        className="bg-(--card) rounded-2xl p-4 sm:p-6 border border-(--border)"
       >
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-4">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <FontAwesomeIcon
                 icon={poll.facultyId ? faUser : faBook}
                 className="text-(--accent-text) text-sm sm:text-base"
               />
-              <h3 className="text-base sm:text-lg font-medium text-(--text)">
+              <h3 className="break-words text-base sm:text-lg font-medium text-(--text)">
                 {poll.facultyId
                   ? getFacultyName(poll.facultyId)
                   : getCourseName(poll.courseId)}
@@ -793,7 +793,7 @@ export default function PollPage() {
             return (
               <div
                 key={option.value}
-                className="w-full relative overflow-hidden rounded-lg border border-(--border)"
+                className="w-full relative overflow-hidden rounded-(--radius) border border-(--border)"
               >
                 <div
                   className="absolute inset-0 bg-(--primary) opacity-10 transition-colors"
@@ -825,7 +825,7 @@ export default function PollPage() {
             <button
               type="button"
               onClick={() => handleSharePoll(poll)}
-              className="px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium transition-colors bg-(--panel) text-(--text) hover:bg-(--secondary) flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
+              className="min-h-11 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-(--radius) text-xs font-medium transition-colors bg-(--panel) text-(--text) hover:bg-(--secondary) flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
               title="Share poll"
             >
               <FontAwesomeIcon
@@ -840,7 +840,7 @@ export default function PollPage() {
               onClick={() =>
                 handleTogglePollStatus(poll.$id, poll.isActive, poll)
               }
-              className={`px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center ${
+              className={`min-h-11 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-(--radius) text-xs font-medium transition-colors flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center ${
                 poll.isActive
                   ? "bg-(--success-light) text-(--success) hover:bg-(--success-lighter)"
                   : "bg-(--secondary) text-(--text) hover:opacity-80"
@@ -859,8 +859,7 @@ export default function PollPage() {
             {/* Edit Button */}
             <button
               onClick={() => handleEditPoll(poll)}
-              className="px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium transition-colors text-white hover:opacity-90 flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
-              style={{ backgroundColor: "#3b82f6" }}
+              className="min-h-11 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-(--radius) text-xs font-medium transition-colors bg-(--primary) text-white hover:opacity-90 flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
               title="Edit poll"
             >
               <FontAwesomeIcon icon={faEdit} className="text-xs sm:text-sm" />
@@ -870,8 +869,7 @@ export default function PollPage() {
             {/* Delete Button */}
             <button
               onClick={() => handleConfirmDelete(poll)}
-              className="px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium transition-colors text-white hover:opacity-90 flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
-              style={{ backgroundColor: "#ef4444" }}
+              className="min-h-11 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-(--radius) text-xs font-medium transition-colors bg-(--danger) text-white hover:opacity-90 flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-center"
               title="Delete poll"
             >
               <FontAwesomeIcon icon={faTrash} className="text-xs sm:text-sm" />
@@ -907,7 +905,7 @@ export default function PollPage() {
   }
 
   return (
-    <div className="min-h-screen bg-(--background) py-4 sm:py-8 px-3 sm:px-4">
+    <div className="min-h-screen bg-(--background) py-4 sm:py-8 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row items-start sm:items-start sm:justify-between gap-4">
@@ -923,7 +921,7 @@ export default function PollPage() {
           <div className="w-full sm:w-auto sm:ml-auto">
             <button
               onClick={() => setShowCreateOverlay(true)}
-              className="w-full sm:w-auto px-4 py-2 bg-(--primary) text-white rounded-lg font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm sm:text-base"
+              className="min-h-11 w-full sm:w-auto px-4 py-2 bg-(--primary) text-white rounded-(--radius) font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm sm:text-base"
             >
               <FontAwesomeIcon icon={faPlus} />
               Create Poll
@@ -935,7 +933,7 @@ export default function PollPage() {
         <div className="flex gap-1 sm:gap-2 mb-4 sm:mb-6 border-b border-(--border) overflow-x-auto">
           <button
             onClick={() => setActiveTab("active")}
-            className={`px-4 sm:px-6 py-2 sm:py-3 font-medium transition-colors text-sm sm:text-base whitespace-nowrap ${
+            className={`min-h-11 sm:min-h-0 px-4 sm:px-6 py-2 sm:py-3 font-medium transition-colors text-sm sm:text-base whitespace-nowrap ${
               activeTab === "active"
                 ? "text-(--accent-text) border-b-2 border-(--primary)"
                 : "text-(--muted) hover:text-(--text)"
@@ -946,7 +944,7 @@ export default function PollPage() {
           </button>
           <button
             onClick={() => setActiveTab("my-polls")}
-            className={`px-4 sm:px-6 py-2 sm:py-3 font-medium transition-colors text-sm sm:text-base whitespace-nowrap ${
+            className={`min-h-11 sm:min-h-0 px-4 sm:px-6 py-2 sm:py-3 font-medium transition-colors text-sm sm:text-base whitespace-nowrap ${
               activeTab === "my-polls"
                 ? "text-(--accent-text) border-b-2 border-(--primary)"
                 : "text-(--muted) hover:text-(--text)"
@@ -966,7 +964,7 @@ export default function PollPage() {
             {activeTab === "active" && (
               <div className="space-y-6">
                 {safePolls.length === 0 ? (
-                  <div className="text-center py-12 bg-(--card) rounded-lg border border-(--border)">
+                  <div className="text-center py-12 bg-(--card) rounded-2xl border border-(--border)">
                     <FontAwesomeIcon
                       icon={faPoll}
                       className="text-6xl text-(--muted) mb-4"
@@ -974,7 +972,7 @@ export default function PollPage() {
                     <p className="text-(--muted)">No active polls available.</p>
                     <button
                       onClick={() => setShowCreateOverlay(true)}
-                      className="mt-4 px-6 py-2 bg-(--primary) text-white rounded-lg hover:opacity-90 transition-opacity"
+                      className="mt-4 min-h-11 px-6 py-2 bg-(--primary) text-white rounded-(--radius) hover:opacity-90 transition-opacity"
                     >
                       Create First Poll
                     </button>
@@ -989,7 +987,7 @@ export default function PollPage() {
                             setActivePollPage((p) => Math.max(1, p - 1))
                           }
                           disabled={activePollPage <= 1}
-                          className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                          className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                         >
                           Previous
                         </button>
@@ -1004,7 +1002,7 @@ export default function PollPage() {
                             )
                           }
                           disabled={activePollPage >= totalActivePollPages}
-                          className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                          className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                         >
                           Next
                         </button>
@@ -1019,7 +1017,7 @@ export default function PollPage() {
                             setActivePollPage((p) => Math.max(1, p - 1))
                           }
                           disabled={activePollPage <= 1}
-                          className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                          className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                         >
                           Previous
                         </button>
@@ -1034,7 +1032,7 @@ export default function PollPage() {
                             )
                           }
                           disabled={activePollPage >= totalActivePollPages}
-                          className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                          className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                         >
                           Next
                         </button>
@@ -1049,7 +1047,7 @@ export default function PollPage() {
             {activeTab === "my-polls" && (
               <div className="space-y-6">
                 {safeMyPolls.length === 0 ? (
-                  <div className="text-center py-12 bg-(--card) rounded-lg border border-(--border)">
+                  <div className="text-center py-12 bg-(--card) rounded-2xl border border-(--border)">
                     <FontAwesomeIcon
                       icon={faPoll}
                       className="text-6xl text-(--muted) mb-4"
@@ -1059,7 +1057,7 @@ export default function PollPage() {
                     </p>
                     <button
                       onClick={() => setShowCreateOverlay(true)}
-                      className="mt-4 px-6 py-2 bg-(--primary) text-white rounded-lg hover:opacity-90 transition-opacity"
+                      className="mt-4 min-h-11 px-6 py-2 bg-(--primary) text-white rounded-(--radius) hover:opacity-90 transition-opacity"
                     >
                       Create Your First Poll
                     </button>
@@ -1070,7 +1068,7 @@ export default function PollPage() {
                     <div className="flex gap-1 sm:gap-2 mb-4 border-b border-(--border) overflow-x-auto">
                       <button
                         onClick={() => setMyPollFilter("all")}
-                        className={`px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+                        className={`min-h-11 sm:min-h-0 px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
                           myPollFilter === "all"
                             ? "border-(--primary) text-(--accent-text)"
                             : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1080,7 +1078,7 @@ export default function PollPage() {
                       </button>
                       <button
                         onClick={() => setMyPollFilter("active")}
-                        className={`px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+                        className={`min-h-11 sm:min-h-0 px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
                           myPollFilter === "active"
                             ? "border-(--primary) text-(--accent-text)"
                             : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1090,7 +1088,7 @@ export default function PollPage() {
                       </button>
                       <button
                         onClick={() => setMyPollFilter("ended")}
-                        className={`px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+                        className={`min-h-11 sm:min-h-0 px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
                           myPollFilter === "ended"
                             ? "border-(--primary) text-(--accent-text)"
                             : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1101,7 +1099,7 @@ export default function PollPage() {
                     </div>
 
                     {filteredMyPolls.length === 0 ? (
-                      <div className="text-center py-12 bg-(--card) rounded-lg border border-(--border)">
+                      <div className="text-center py-12 bg-(--card) rounded-2xl border border-(--border)">
                         <p className="text-(--muted)">
                           No {myPollFilter} polls found.
                         </p>
@@ -1116,7 +1114,7 @@ export default function PollPage() {
                                 setMyPollPage((p) => Math.max(1, p - 1))
                               }
                               disabled={myPollPage <= 1}
-                              className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                              className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                             >
                               Previous
                             </button>
@@ -1131,7 +1129,7 @@ export default function PollPage() {
                                 )
                               }
                               disabled={myPollPage >= totalMyPollPages}
-                              className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                              className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                             >
                               Next
                             </button>
@@ -1146,7 +1144,7 @@ export default function PollPage() {
                                 setMyPollPage((p) => Math.max(1, p - 1))
                               }
                               disabled={myPollPage <= 1}
-                              className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                              className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                             >
                               Previous
                             </button>
@@ -1161,7 +1159,7 @@ export default function PollPage() {
                                 )
                               }
                               disabled={myPollPage >= totalMyPollPages}
-                              className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+                              className="min-h-11 sm:min-h-0 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
                             >
                               Next
                             </button>
@@ -1204,6 +1202,7 @@ export default function PollPage() {
           onCancel={handleCancelDelete}
           message={`Are you sure you want to delete this poll? This action cannot be undone.`}
           confirmLabel="Delete"
+          danger
           cancelLabel="Cancel"
         />
       </div>

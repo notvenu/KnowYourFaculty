@@ -20,6 +20,7 @@ import {
   getTierFromRating,
   getTierLabel,
   getTierColor,
+  getTierBadgeTextColor,
 } from "../lib/ratingConfig.js";
 import { PAGINATION_LIMITS } from "../config/pagination.js";
 
@@ -35,14 +36,14 @@ function RankingsPageSkeleton({ fullScreen = false }) {
           <div className="h-8 w-64 rounded bg-(--panel)" />
           <div className="mt-3 h-4 w-80 rounded bg-(--panel)" />
         </div>
-        <div className="rounded-xl border border-(--line) bg-(--bg-elev) p-4">
+        <div className="rounded-2xl border border-(--line) bg-(--bg-elev) p-4">
           <div className="h-10 w-full rounded bg-(--panel)" />
         </div>
         <div className="space-y-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={`rankings-skeleton-${index}`}
-              className="rounded-xl border border-(--line) bg-(--bg-elev) p-4"
+              className="rounded-2xl border border-(--line) bg-(--bg-elev) p-4"
             >
               <div className="mb-3 h-4 w-1/3 rounded bg-(--panel)" />
               <div className="mb-2 h-3 w-full rounded bg-(--panel)" />
@@ -362,11 +363,11 @@ export default function RankingPage() {
   if (error) {
     return (
       <div className="container mx-auto max-w-7xl px-4 py-12">
-        <div className="rounded-xl border border-(--line) bg-(--bg-elev) p-6 text-center">
+        <div className="rounded-2xl border border-(--line) bg-(--bg-elev) p-6 text-center">
           <p className="text-lg text-(--danger)">{error}</p>
           <button
             onClick={loadData}
-            className="mt-4 rounded-lg bg-(--primary) px-6 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="mt-4 min-h-11 rounded-(--radius) bg-(--primary) px-6 py-2 text-sm font-medium text-white hover:opacity-90"
           >
             Try Again
           </button>
@@ -385,12 +386,12 @@ export default function RankingPage() {
               icon={faTrophy}
               className="text-xl sm:text-2xl text-(--accent-text)"
             />
-            <span>Faculty Rankings</span>
+            <span>VIT-AP Faculty Ranker</span>
           </h1>
           <button
             type="button"
             onClick={handleShareRankingPage}
-            className="inline-flex items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-xs sm:text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
+            className="inline-flex min-h-11 items-center gap-2 rounded-(--radius) border border-(--line) bg-(--panel) px-3 py-2 text-xs sm:text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
           >
             <FontAwesomeIcon icon={faShareAlt} />
             Share Page
@@ -408,7 +409,8 @@ export default function RankingPage() {
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className="inline-flex items-center gap-2 rounded-lg border border-(--line) bg-(--bg-elev) px-4 py-2.5 text-sm font-medium text-(--text) hover:bg-(--panel) transition-colors"
+            aria-expanded={showFilters}
+            className="inline-flex min-h-11 items-center gap-2 rounded-(--radius) border border-(--line) bg-(--bg-elev) px-4 py-2.5 text-sm font-medium text-(--text) hover:bg-(--panel) transition-colors"
           >
             <FontAwesomeIcon icon={faFilter} />
             Filters
@@ -416,7 +418,7 @@ export default function RankingPage() {
               selectedDesignation !== "all" ||
               selectedCourse !== "all" ||
               selectedType !== "all" ||
-              minRatings !== 3) && (
+              minRatings !== 1) && (
               <span className="ml-1 rounded-(--radius) bg-(--primary) px-2 py-0.5 text-xs text-white">
                 Active
               </span>
@@ -429,8 +431,8 @@ export default function RankingPage() {
         </div>
 
         {/* Mobile/Tablet Filter Header */}
-        <div className="lg:hidden mb-3 sm:mb-4 rounded-lg sm:rounded-xl border border-(--line) bg-(--bg-elev)">
-          <div className="flex items-center justify-between px-3 py-3 sm:px-4 sm:py-3.5">
+        <div className="lg:hidden mb-3 sm:mb-4 rounded-2xl border border-(--line) bg-(--bg-elev)">
+          <div className="flex items-center justify-between px-3 py-1 sm:px-4 sm:py-1.5">
             <h3 className="text-base sm:text-lg font-medium text-(--text)">
               <FontAwesomeIcon
                 icon={faFilter}
@@ -441,7 +443,8 @@ export default function RankingPage() {
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className="text-xs sm:text-sm font-medium text-(--accent-text) hover:underline"
+              aria-expanded={showFilters}
+              className="-mr-2 flex min-h-11 items-center px-3 text-xs font-medium text-(--accent-text) hover:underline sm:text-sm"
             >
               {showFilters ? "Hide" : "Show"}
             </button>
@@ -452,7 +455,7 @@ export default function RankingPage() {
         <div
           className={`${
             showFilters ? "block" : "hidden"
-          } rounded-lg sm:rounded-xl border border-(--line) bg-(--bg-elev) lg:absolute lg:right-0 lg:z-10 lg:w-125 xl:w-150`}
+          } rounded-2xl border border-(--line) bg-(--bg-elev) lg:absolute lg:right-0 lg:z-10 lg:w-125 xl:w-150`}
         >
           <div className="space-y-3 sm:space-y-4 p-3 sm:p-4 lg:p-5">
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
@@ -462,8 +465,9 @@ export default function RankingPage() {
                 </label>
                 <select
                   value={selectedDepartment}
+                  aria-label="Department"
                   onChange={(e) => setSelectedDepartment(e.target.value)}
-                  className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
                 >
                   <option value="all" className="bg-(--bg-elev) text-(--text)">
                     All Departments
@@ -486,8 +490,9 @@ export default function RankingPage() {
                 </label>
                 <select
                   value={selectedDesignation}
+                  aria-label="Designation"
                   onChange={(e) => setSelectedDesignation(e.target.value)}
-                  className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
                 >
                   <option value="all" className="bg-(--bg-elev) text-(--text)">
                     All Designations
@@ -510,8 +515,9 @@ export default function RankingPage() {
                 </label>
                 <select
                   value={selectedCourse}
+                  aria-label="Course"
                   onChange={(e) => setSelectedCourse(e.target.value)}
-                  className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
                 >
                   <option value="all" className="bg-(--bg-elev) text-(--text)">
                     All Courses
@@ -534,8 +540,9 @@ export default function RankingPage() {
                 </label>
                 <select
                   value={selectedType}
+                  aria-label="Type"
                   onChange={(e) => setSelectedType(e.target.value)}
-                  className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
                 >
                   <option value="all" className="bg-(--bg-elev) text-(--text)">
                     All Types
@@ -561,8 +568,9 @@ export default function RankingPage() {
                 </label>
                 <select
                   value={minRatings}
+                  aria-label="Min. ratings required"
                   onChange={(e) => setMinRatings(Number(e.target.value))}
-                  className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
+                  className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--bg-elev) px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-(--text) outline-none focus:ring-2 focus:ring-(--primary)"
                 >
                   <option value="1" className="bg-(--bg-elev) text-(--text)">
                     1+
@@ -591,9 +599,9 @@ export default function RankingPage() {
                   setSelectedDesignation("all");
                   setSelectedCourse("all");
                   setSelectedType("all");
-                  setMinRatings(3);
+                  setMinRatings(1);
                 }}
-                className="px-4 py-2 rounded-lg bg-(--danger) text-white text-xs sm:text-sm font-medium hover:opacity-90 transition-colors"
+                className="min-h-11 px-4 py-2 rounded-(--radius) bg-(--danger) text-white text-xs sm:text-sm font-medium hover:opacity-90 transition-colors"
               >
                 Reset Filters
               </button>
@@ -621,7 +629,7 @@ export default function RankingPage() {
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
           >
             Previous
           </button>
@@ -632,7 +640,7 @@ export default function RankingPage() {
             type="button"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
-            className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
           >
             Next
           </button>
@@ -641,7 +649,7 @@ export default function RankingPage() {
 
       {/* Rankings Display */}
       {rankedFaculty.length === 0 ? (
-        <div className="rounded-xl border border-(--line) bg-(--bg-elev) p-8 text-center">
+        <div className="rounded-2xl border border-(--line) bg-(--bg-elev) p-8 text-center">
           <p className="text-lg text-(--muted)">
             No faculty members match the current filters.
           </p>
@@ -661,11 +669,11 @@ export default function RankingPage() {
               <Link
                 key={faculty.employeeId}
                 to={`/faculty/${faculty.employeeId}`}
-                className="block cursor-pointer rounded-lg border border-(--line) bg-(--bg-elev) p-3 transition-colors hover:border-(--muted) sm:p-4"
+                className="block cursor-pointer rounded-2xl border border-(--line) bg-(--bg-elev) p-3 transition-colors hover:border-(--muted) sm:p-4"
               >
                 <div className="flex items-center gap-3">
                   {/* Rank */}
-                  <div className="flex w-12 shrink-0 items-center justify-center">
+                  <div className="flex w-10 shrink-0 items-center justify-center sm:w-12">
                     {rank <= 3 ? (
                       <RankIcon rank={rank} />
                     ) : (
@@ -687,24 +695,21 @@ export default function RankingPage() {
                   </div>
 
                   {/* Stats */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right">
-                      <div className="text-xs text-(--muted)">
-                        {faculty.totalRatings} rating
-                        {faculty.totalRatings !== 1 ? "s" : ""}
-                      </div>
-                    </div>
-
+                  <div className="flex shrink-0 items-center">
                     {/* Rating Badge */}
                     <div className="flex flex-col items-center">
                       <div
-                        className="flex min-h-10 w-20 items-center justify-center rounded-lg px-2 text-xs font-medium text-white sm:min-h-12 sm:w-24 sm:text-xs"
-                        style={{ backgroundColor: tierColor }}
+                        className="flex min-h-10 w-20 items-center justify-center rounded-(--radius) px-2 text-xs font-medium sm:min-h-12 sm:w-24 sm:text-xs"
+                        style={{ backgroundColor: tierColor, color: getTierBadgeTextColor(tier) }}
                       >
                         {tierLabel}
                       </div>
                       <div className="mt-0.5 text-xs font-medium text-(--text)">
                         {faculty.overallRating.toFixed(1)}
+                      </div>
+                      <div className="whitespace-nowrap text-xs text-(--muted)">
+                        {faculty.totalRatings} rating
+                        {faculty.totalRatings !== 1 ? "s" : ""}
                       </div>
                     </div>
                   </div>
@@ -720,7 +725,7 @@ export default function RankingPage() {
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
           >
             Previous
           </button>
@@ -731,7 +736,7 @@ export default function RankingPage() {
             type="button"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
-            className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-xs sm:text-sm font-medium text-(--text) disabled:opacity-50"
           >
             Next
           </button>

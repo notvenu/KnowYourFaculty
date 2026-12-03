@@ -126,7 +126,9 @@ class PublicFacultyService {
           expiresAt: Date.now() + ttlMs,
         }),
       );
-    } catch {}
+    } catch {
+      // ignore: best-effort
+    }
   }
 
   hydrateFullFacultyFromPersistentCache() {

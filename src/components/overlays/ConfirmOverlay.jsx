@@ -26,7 +26,7 @@ function ConfirmOverlay({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-5 py-2.5 text-sm font-medium text-(--text) transition hover:bg-(--panel-dark) disabled:opacity-60"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-5 py-2.5 text-sm font-medium text-(--text) transition hover:bg-(--panel-dark) disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -34,7 +34,7 @@ function ConfirmOverlay({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`rounded-(--radius) px-5 py-2.5 text-sm font-medium text-white transition disabled:opacity-60 ${
+            className={`min-h-11 rounded-(--radius) px-5 py-2.5 text-sm font-medium text-white transition disabled:opacity-60 ${
               danger
                 ? "bg-(--danger) hover:opacity-90"
                 : "bg-(--primary) hover:opacity-90"

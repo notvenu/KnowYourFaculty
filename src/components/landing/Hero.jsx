@@ -208,7 +208,7 @@ export default function Hero({ currentUser, onOpenLogin }) {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-end justify-between border-t border-(--line) pt-5">
+              <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-t border-(--line) pt-5">
                 <p className="flex items-center gap-3 font-mono text-4xl tabular-nums text-(--text)">
                   <span
                     aria-hidden="true"
@@ -267,7 +267,7 @@ export default function Hero({ currentUser, onOpenLogin }) {
           <p className="sr-only" aria-live="polite">
             {tier.label}, tier {idx + 1} of 5
           </p>
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <p className="flex items-baseline gap-4">
               <span
                 key={idx}

@@ -5,7 +5,7 @@
 import clientConfig from "../config/client.js";
 import { getCloudinaryImageUrl } from "./cloudinary/shared.js";
 import { getTierFromRating, TIER_SYSTEM } from "./ratingConfig.js";
-import { aboutFaqs, faqs, INSTITUTION, SITE_NAME } from "../data/siteContent.js";
+import { aboutFaqs, faqs, INSTITUTION, SITE_ALIASES, SITE_NAME } from "../data/siteContent.js";
 
 const DEFAULT_SITE_URL = "https://knowyourfaculty.vercel.app";
 
@@ -98,7 +98,7 @@ const siteJsonLd = () => [
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: "Know Your Faculty",
+    alternateName: SITE_ALIASES,
     url: absoluteUrl("/"),
     logo: {
       "@type": "ImageObject",
@@ -108,7 +108,7 @@ const siteJsonLd = () => [
     },
     description:
       "KnowYourFaculty is a free, student-run website for anonymous VIT-AP faculty reviews and ratings.",
-    knowsAbout: ["VIT-AP faculty", "professor ratings", "course registration"],
+    knowsAbout: ["VIT-AP faculty ratings", "VITAP faculty ranker", "professor reviews", "course registration"],
     founder: {
       "@type": "Person",
       name: "Venu K",
@@ -125,7 +125,7 @@ const siteJsonLd = () => [
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
-    alternateName: "Know Your Faculty",
+    alternateName: SITE_ALIASES,
     url: absoluteUrl("/"),
     inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -135,14 +135,14 @@ const siteJsonLd = () => [
 const HOME = { name: "Home", path: "/" };
 const DIRECTORY = { name: "Faculty", path: "/faculty" };
 
-/** SEO for the fixed routes. `faculty` (all rows) is optional and only feeds the directory ItemList. */
-export function getStaticSeo(path, { faculty = [] } = {}) {
+/** SEO for the fixed routes. `faculty` (all rows) and `ranked` ({name, path}[], best first) are optional and only feed the ItemLists. */
+export function getStaticSeo(path, { faculty = [], ranked = [] } = {}) {
   switch (path) {
     case "/":
       return {
-        title: `${INSTITUTION} Faculty Reviews & Ratings | ${SITE_NAME}`,
+        title: `${INSTITUTION} Faculty Ratings, Rankings & Reviews | ${SITE_NAME}`,
         description:
-          "Anonymous VIT-AP faculty reviews from real students. Compare professors by theory, lab and ECS, and see who is strict about attendance before you register.",
+          "VIT-AP (VITAP) faculty ranker with anonymous student ratings and reviews. Compare professors by theory, lab and ECS and see who is strict before you register.",
         path,
         jsonLd: [
           {
@@ -169,9 +169,9 @@ export function getStaticSeo(path, { faculty = [] } = {}) {
       };
     case "/faculty":
       return {
-        title: `${INSTITUTION} Faculty Directory & Ratings | ${SITE_NAME}`,
+        title: `${INSTITUTION} Faculty List, Reviews & Ratings | ${SITE_NAME}`,
         description:
-          "Search every VIT-AP professor by name or department and read anonymous student ratings for theory, lab and ECS.",
+          "Search every VIT-AP professor by name, department or course and read anonymous student ratings and reviews for theory, lab and ECS.",
         path,
         jsonLd: [
           {
@@ -193,11 +193,21 @@ export function getStaticSeo(path, { faculty = [] } = {}) {
       };
     case "/rankings":
       return {
-        title: `${INSTITUTION} Faculty Rankings by Student Ratings | ${SITE_NAME}`,
+        title: `${INSTITUTION} Faculty Ranker: Professor Rankings | ${SITE_NAME}`,
         description:
-          "VIT-AP professors ranked by anonymous student ratings. Filter by department, designation, course and theory, lab or ECS.",
+          "VIT-AP faculty ranker: professors ordered by anonymous student ratings. Find the strictest and most lenient VITAP faculty by department, course, theory, lab or ECS.",
         path,
-        jsonLd: [breadcrumb([HOME, { name: "Rankings", path }])],
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "VIT-AP Faculty Rankings",
+            url: absoluteUrl(path),
+            about: UNIVERSITY,
+            ...(ranked.length ? { mainEntity: itemList(ranked) } : {}),
+          },
+          breadcrumb([HOME, { name: "Rankings", path }]),
+        ],
       };
     case "/polls":
       return {

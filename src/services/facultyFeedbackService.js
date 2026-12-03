@@ -112,7 +112,9 @@ class FacultyFeedbackService {
           expiresAt: Date.now() + ttlMs,
         }),
       );
-    } catch {}
+    } catch {
+      // ignore: best-effort
+    }
   }
 
   clearPersistentRatingsSummaryCache() {
@@ -128,7 +130,9 @@ class FacultyFeedbackService {
         }
       }
       keysToRemove.forEach((key) => storage.removeItem(key));
-    } catch {}
+    } catch {
+      // ignore: best-effort
+    }
   }
 
   toTimeMs(value) {
@@ -610,6 +614,7 @@ class FacultyFeedbackService {
           refreshedAt: Date.now(),
         });
       } catch {
+        // ignore: best-effort
       } finally {
         this.ratingsSummaryRefreshInflight.delete(cacheKey);
       }
@@ -896,7 +901,7 @@ class FacultyFeedbackService {
       }
       payload.review = reviewValidation.text;
     }
-    if (Boolean(theoryNotes)) payload.theoryNotes = true;
+    if (theoryNotes) payload.theoryNotes = true;
     if (
       allowedLabNotes.has(normalizedLabNotes) &&
       normalizedLabNotes !== "None"

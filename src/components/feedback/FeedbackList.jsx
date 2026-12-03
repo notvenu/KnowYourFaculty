@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 import { RATING_LABELS } from "../../lib/ratingConfig.js";
@@ -62,6 +62,7 @@ export default function FeedbackList({
   deleting = false,
 }) {
   const [showFiltersOverlay, setShowFiltersOverlay] = useState(false);
+  const filterId = useId();
   if (!feedbackList?.length) return null;
   const activeFiltersCount =
     (courseFilter ? 1 : 0) +
@@ -136,15 +137,20 @@ export default function FeedbackList({
               className="fixed inset-0 z-40 bg-black/30"
               onClick={() => setShowFiltersOverlay(false)}
             />
-            <div className="fixed left-1/2 top-1/2 z-50 w-11/12 max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-(--line) bg-(--bg-elev) p-5 shadow-(--shadow-pop)">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-medium text-(--text)">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${filterId}-title`}
+              className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-11/12 max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-(--line) bg-(--bg-elev) p-5 shadow-(--shadow-pop)"
+            >
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <h3 id={`${filterId}-title`} className="text-lg font-medium text-(--text)">
                   Review Filters
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowFiltersOverlay(false)}
-                  className="text-xl text-(--muted) hover:text-(--text)"
+                  className="inline-flex size-11 -m-2 shrink-0 items-center justify-center text-xl text-(--muted) hover:text-(--text)"
                   aria-label="Close review filters"
                 >
                   ×
@@ -154,13 +160,14 @@ export default function FeedbackList({
               <div className="space-y-4">
                 {setCourseFilter && (
                   <div>
-                    <label className="mb-2 block text-xs font-medium text-(--muted)">
+                    <label htmlFor={`${filterId}-course`} className="mb-2 block text-xs font-medium text-(--muted)">
                       Review Course
                     </label>
                     <select
+                      id={`${filterId}-course`}
                       value={courseFilter}
                       onChange={(e) => setCourseFilter(e.target.value)}
-                      className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
+                      className="w-full min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
                     >
                       <option value="">All Courses</option>
                       {uniqueCourses.map((courseId) => {
@@ -177,13 +184,14 @@ export default function FeedbackList({
 
                 {setTimeFilter && (
                   <div>
-                    <label className="mb-2 block text-xs font-medium text-(--muted)">
+                    <label htmlFor={`${filterId}-time`} className="mb-2 block text-xs font-medium text-(--muted)">
                       Review Time
                     </label>
                     <select
+                      id={`${filterId}-time`}
                       value={timeFilter}
                       onChange={(e) => setTimeFilter(e.target.value)}
-                      className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
+                      className="w-full min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
                     >
                       <option value="all">All Time</option>
                       <option value="1week">Last Week</option>
@@ -194,13 +202,14 @@ export default function FeedbackList({
 
                 {setRatingFilter && (
                   <div>
-                    <label className="mb-2 block text-xs font-medium text-(--muted)">
+                    <label htmlFor={`${filterId}-rating`} className="mb-2 block text-xs font-medium text-(--muted)">
                       Rating Band
                     </label>
                     <select
+                      id={`${filterId}-rating`}
                       value={ratingFilter}
                       onChange={(e) => setRatingFilter(e.target.value)}
-                      className="w-full rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
+                      className="w-full min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-2.5 text-sm text-(--text) outline-none"
                     >
                       <option value="all">All Ratings</option>
                       <option value="5">
@@ -226,7 +235,7 @@ export default function FeedbackList({
               <button
                 type="button"
                 onClick={() => setShowFiltersOverlay(false)}
-                className="mt-5 w-full rounded-lg bg-(--primary) px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+                className="mt-5 min-h-11 w-full rounded-lg bg-(--primary) px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
               >
                 Apply Filters
               </button>
@@ -234,8 +243,8 @@ export default function FeedbackList({
           </>
         )}
 
-      <div className="mb-3 flex items-center justify-between sm:mb-4">
-        <h2 className="text-xl font-medium text-(--text) sm:text-2xl">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+        <h2 className="min-w-0 text-xl font-medium text-(--text) sm:text-2xl">
           What students say
         </h2>
         {(setCourseFilter || setTimeFilter || setRatingFilter) && (
@@ -253,7 +262,9 @@ export default function FeedbackList({
             <button
               type="button"
               onClick={() => setShowFiltersOverlay(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev)"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) sm:min-h-0"
+              aria-haspopup="dialog"
+              aria-label={activeFiltersCount > 0 ? `Filters, ${activeFiltersCount} active` : "Filters"}
             >
               <FontAwesomeIcon icon={faFilter} className="h-3 w-3" />
               <span className="hidden sm:inline">Filters</span>
@@ -324,13 +335,12 @@ export default function FeedbackList({
                     ) : null}
                   </div>
                   <span
-                    className="min-w-18 text-center rounded-lg bg-(--primary-soft) px-2 py-1 text-xs font-medium text-(--accent-text)"
-                    aria-hidden
+                    className="min-w-18 shrink-0 text-center rounded-lg bg-(--primary-soft) px-2 py-1 text-xs font-medium text-(--accent-text)"
                   >
                     {hasUser ? ratingTierLabel : `${avgRating}/5`}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-(--muted)">
+                <p className="break-words text-sm leading-relaxed text-(--muted)">
                   &ldquo;
                   {reviewText.length > 200
                     ? reviewText.substring(0, 200) + "…"
@@ -343,7 +353,7 @@ export default function FeedbackList({
                       <button
                         type="button"
                         onClick={() => onEditReview(row.$id)}
-                        className="rounded-lg border border-(--line) bg-(--panel) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted)"
+                        className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted) sm:min-h-0"
                       >
                         Edit
                       </button>
@@ -353,7 +363,7 @@ export default function FeedbackList({
                         type="button"
                         onClick={() => onDeleteReview(row.$id)}
                         disabled={deleting}
-                        className="rounded-lg border border-(--danger)/40 bg-(--danger-light) px-3 py-1.5 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter) disabled:opacity-60"
+                        className="min-h-11 rounded-lg border border-(--danger)/40 bg-(--danger-light) px-3 py-1.5 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter) disabled:opacity-60 sm:min-h-0"
                       >
                         {deleting ? "Removing…" : "Delete"}
                       </button>

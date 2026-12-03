@@ -19,7 +19,7 @@ export default function LoginOverlay({
           <strong className="text-(--accent-text)">@{ALLOWED_DOMAIN}</strong>{" "}
           account only.
         </p>
-        <div className="mt-3 rounded-lg border border-(--line) bg-(--panel) px-4 py-3">
+        <div className="mt-3 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-3">
           <p className="text-xs font-medium text-(--text)">
             Note
           </p>
@@ -51,14 +51,14 @@ export default function LoginOverlay({
             type="button"
             onClick={onSignIn}
             disabled={signingIn}
-            className="rounded-(--radius) bg-(--primary) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+            className="min-h-11 rounded-(--radius) bg-(--primary) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {signingIn ? "Signing in…" : "Sign in with Google"}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-(--radius) border border-(--line) bg-(--panel) px-5 py-2.5 text-sm font-medium text-(--text) transition hover:bg-(--panel-dark)"
+            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-5 py-2.5 text-sm font-medium text-(--text) transition hover:bg-(--panel-dark)"
           >
             Cancel
           </button>

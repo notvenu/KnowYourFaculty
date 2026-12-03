@@ -16,10 +16,11 @@ import {
   faSort,
   faUser,
   faUsers,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import publicFacultyService from "../../services/publicFacultyService.js";
 
-function FacultyList({ currentUser = null }) {
+function FacultyList() {
   const [facultyData, setFacultyData] = useState({
     faculty: [],
     loading: true,
@@ -86,7 +87,8 @@ function FacultyList({ currentUser = null }) {
     try {
       const depts = await publicFacultyService.getDepartments();
       setDepartments(depts);
-    } catch (error) {
+    } catch {
+      // ignore: best-effort
     }
   };
 
@@ -94,7 +96,8 @@ function FacultyList({ currentUser = null }) {
     try {
       const facultyStats = await publicFacultyService.getFacultyStats();
       setStats(facultyStats);
-    } catch (error) {
+    } catch {
+      // ignore: best-effort
     }
   };
 
@@ -167,16 +170,16 @@ function FacultyList({ currentUser = null }) {
                 placeholder="Type a name..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
-                className="w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 pr-10 text-sm outline-none transition-colors"
+                className="min-h-11 w-full rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 pr-11 text-sm outline-none transition-colors"
               />
               {String(filters.search || "").trim() ? (
                 <button
                   type="button"
                   onClick={() => handleFilterChange("search", "")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-(--radius) px-2 py-1 text-xs text-(--muted) hover:text-(--text)"
+                  className="absolute right-0 top-0 flex h-full w-11 items-center justify-center rounded-(--radius) text-(--muted) hover:text-(--text)"
                   aria-label="Clear search"
                 >
-                  �
+                  <FontAwesomeIcon icon={faXmark} />
                 </button>
               ) : null}
             </div>
@@ -466,7 +469,7 @@ function Pagination({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="text-sm text-(--muted)">
         <span className="inline-flex items-center gap-2">
           <FontAwesomeIcon icon={faChartBar} />
@@ -477,11 +480,11 @@ function Pagination({
         </span>
       </div>
 
-      <div className="flex items-center space-x-1">
+      <div className="flex flex-wrap items-center gap-1">
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!hasPrev}
-          className="rounded-(--radius) border border-(--line) bg-(--bg-elev) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--panel) disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-11 rounded-(--radius) border border-(--line) bg-(--bg-elev) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--panel) disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="inline-flex items-center gap-2">
             <FontAwesomeIcon icon={faChevronLeft} />
@@ -493,7 +496,8 @@ function Pagination({
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`rounded-(--radius) px-4 py-2 text-sm font-medium transition-colors ${
+            aria-current={page === currentPage ? "page" : undefined}
+            className={`min-h-11 rounded-(--radius) px-4 py-2 text-sm font-medium transition-colors ${
               page === currentPage
                 ? "bg-(--primary) text-white scale-110"
                 : "border border-(--line) bg-(--bg-elev) text-(--text) hover:bg-(--panel)"
@@ -506,7 +510,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!hasNext}
-          className="rounded-(--radius) border border-(--line) bg-(--bg-elev) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--panel) disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-11 rounded-(--radius) border border-(--line) bg-(--bg-elev) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--panel) disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="inline-flex items-center gap-2">
             <span>Next</span>

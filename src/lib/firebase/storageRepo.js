@@ -22,8 +22,7 @@ function resolvePhotoUrl(url) {
   return resolved.toString();
 }
 
-function extensionFromContentType(contentType) {
-  const normalized = String(contentType || "").toLowerCase();
+function extensionFromContentType() {
   return "jpg";
 }
 
@@ -51,7 +50,7 @@ async function uploadBufferToCloudinary(
   }
 
   const convertedBuffer = await convertImageToJpeg(fileBuffer);
-  const extension = extensionFromContentType("image/jpeg");
+  const extension = extensionFromContentType();
   const publicId = buildCloudinaryPublicId(`${employeeId}.${extension}`);
   const timestamp = Math.floor(Date.now() / 1000);
   const formData = new FormData();

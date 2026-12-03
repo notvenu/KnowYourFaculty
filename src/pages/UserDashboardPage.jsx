@@ -274,10 +274,6 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
     };
   }, [courseQueries]);
 
-  if (!currentUser) {
-    return <Navigate to="/faculty" replace />;
-  }
-
   const loadUserPolls = async () => {
     if (!userId) return;
     try {
@@ -300,7 +296,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
       if (idsToDeactivate.length > 0) {
         try {
           await pollService.batchUpdatePollStatus(idsToDeactivate, false);
-        } catch (err) {
+        } catch {
           // fall back to individual updates so UI still reflects changes
           await Promise.allSettled(
             idsToDeactivate.map((id) =>
@@ -317,6 +313,12 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
       const resultsMap = await pollService.getPollResultsBulk(pollIds);
       setPollResults(resultsMap);
     } catch (err) {
+      dispatch(
+        addToast({
+          message: err?.message || "Failed to load polls.",
+          type: "error",
+        }),
+      );
     } finally {
       setLoadingPolls(false);
     }
@@ -707,6 +709,10 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
     }
   };
 
+  if (!currentUser) {
+    return <Navigate to="/faculty" replace />;
+  }
+
   return (
     <div className="space-y-6">
       <section className="p-4 ">
@@ -728,7 +734,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
             <span className="text-sm font-medium text-(--muted) w-24">
               Email:
             </span>
-            <span className="text-sm text-(--text)">
+            <span className="text-sm text-(--text) break-all">
               {currentUser?.email || "N/A"}
             </span>
           </div>
@@ -744,7 +750,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
             <span className="text-sm font-medium text-(--muted) w-24">
               User ID:
             </span>
-            <span className="text-xs font-mono text-(--muted)">
+            <span className="text-xs font-mono text-(--muted) break-all">
               {userId || "N/A"}
             </span>
           </div>
@@ -774,7 +780,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                 <button
                   type="button"
                   onClick={handleScheduleDeletion}
-                  className="rounded-xl border border-(--danger) bg-(--danger-light) px-4 py-2 text-sm font-medium text-(--danger) hover:bg-(--danger-lighter)"
+                  className="min-h-11 rounded-xl border border-(--danger) bg-(--danger-light) px-4 py-2 text-sm font-medium text-(--danger) hover:bg-(--danger-lighter)"
                   disabled={saving}
                 >
                   Request account deletion
@@ -782,7 +788,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                 <button
                   type="button"
                   onClick={() => setShowInstantDeleteConfirm(true)}
-                  className="rounded-xl border border-(--danger) bg-(--danger) px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+                  className="min-h-11 rounded-xl border border-(--danger) bg-(--danger) px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
                   disabled={saving}
                 >
                   Delete account now
@@ -792,7 +798,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
               <button
                 type="button"
                 onClick={handleCancelDeletion}
-                className="rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
+                className="min-h-11 rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
               >
                 Cancel deletion request
               </button>
@@ -832,7 +838,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                   type="button"
                   onClick={() => setFeedbackPage((p) => Math.max(1, p - 1))}
                   disabled={feedbackPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -845,7 +851,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                     setFeedbackPage((p) => Math.min(totalFeedbackPages, p + 1))
                   }
                   disabled={feedbackPage >= totalFeedbackPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -860,15 +866,17 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                     key={facultyId}
                     className="rounded-xl border border-(--line) bg-(--panel) overflow-hidden"
                   >
-                    {/* Faculty Header - Clickable */}
-                    <button
-                      type="button"
-                      onClick={() => toggleFaculty(facultyId)}
-                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-(--bg-elev) transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
+                    {/* Faculty Header - toggle and link are siblings */}
+                    <div className="flex items-center justify-between gap-3 pr-4 hover:bg-(--bg-elev) transition-colors">
+                      <button
+                        type="button"
+                        onClick={() => toggleFaculty(facultyId)}
+                        aria-expanded={isExpanded}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
+                      >
                         <svg
-                          className={`w-4 h-4 text-(--muted) transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                          aria-hidden="true"
+                          className={`w-4 h-4 shrink-0 text-(--muted) transition-transform ${isExpanded ? "rotate-90" : ""}`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -880,8 +888,8 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                             d="M9 5l7 7-7 7"
                           />
                         </svg>
-                        <div className="text-left">
-                          <p className="text-sm font-medium text-(--text)">
+                        <div className="min-w-0 text-left">
+                          <p className="break-words text-sm font-medium text-(--text)">
                             {facultyRecord?.name ||
                               `Faculty ${facultyId || "-"}`}
                           </p>
@@ -890,15 +898,14 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                             {facultyEntries.length === 1 ? "entry" : "entries"}
                           </p>
                         </div>
-                      </div>
+                      </button>
                       <Link
                         to={`/faculty/${facultyId}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted)"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted)"
                       >
                         View Faculty
                       </Link>
-                    </button>
+                    </div>
 
                     {/* Faculty Entries - Collapsible */}
                     {isExpanded && (
@@ -921,7 +928,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteReview(entry)}
-                                    className="rounded-lg border border-(--line) bg-(--panel) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted)"
+                                    className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-3 py-1.5 text-xs font-medium text-(--text) hover:border-(--muted)"
                                     disabled={saving}
                                   >
                                     Delete Review
@@ -929,7 +936,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteFeedback(entry)}
-                                    className="rounded-lg border border-(--danger) bg-(--danger-light) px-3 py-1.5 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter)"
+                                    className="min-h-11 rounded-lg border border-(--danger) bg-(--danger-light) px-3 py-1.5 text-xs font-medium text-(--danger) hover:bg-(--danger-lighter)"
                                     disabled={saving}
                                   >
                                     Delete Feedback
@@ -939,13 +946,16 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
 
                               <div className="mt-4 space-y-3">
                                 <div className="relative">
-                                  <label className="mb-1 block text-xs font-medium text-(--muted)">
+                                  <label
+                                    htmlFor={`course-${entry.$id}`}
+                                    className="mb-1 block text-xs font-medium text-(--muted)"
+                                  >
                                     Course (Optional)
                                   </label>
                                   {editForm.courseId &&
                                   courseLookup[editForm.courseId] ? (
                                     <div className="flex items-center gap-2 rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2">
-                                      <span className="flex-1 text-sm text-(--text)">
+                                      <span className="min-w-0 flex-1 break-words text-sm text-(--text)">
                                         {
                                           courseLookup[editForm.courseId]
                                             .courseCode
@@ -959,7 +969,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                       <button
                                         type="button"
                                         onClick={() => clearCourse(entry.$id)}
-                                        className="text-xs text-(--muted) hover:text-(--danger)"
+                                        className="inline-flex min-h-11 shrink-0 items-center px-2 text-xs text-(--muted) hover:text-(--danger)"
                                       >
                                         Remove
                                       </button>
@@ -967,6 +977,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                   ) : (
                                     <>
                                       <input
+                                        id={`course-${entry.$id}`}
                                         type="text"
                                         value={
                                           courseQueries[entry.$id] ||
@@ -985,7 +996,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                           });
                                         }}
                                         placeholder="Type course code/name to search or enter directly..."
-                                        className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 text-sm outline-none focus:border-(--primary)"
+                                        className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 text-base sm:text-sm outline-none focus:border-(--primary)"
                                       />
                                       {courseSuggestions[entry.$id]?.length >
                                         0 && (
@@ -1001,7 +1012,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                                     course,
                                                   )
                                                 }
-                                                className="block w-full border-b border-(--line) px-3 py-2 text-left text-xs hover:bg-(--panel) last:border-b-0"
+                                                className="block min-h-11 w-full border-b border-(--line) px-3 py-2 text-left text-xs break-words hover:bg-(--panel) last:border-b-0"
                                               >
                                                 {course.courseCode} -{" "}
                                                 {course.courseName}
@@ -1015,10 +1026,14 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                 </div>
 
                                 <div>
-                                  <label className="mb-1 block text-xs font-medium text-(--muted)">
+                                  <label
+                                    htmlFor={`review-${entry.$id}`}
+                                    className="mb-1 block text-xs font-medium text-(--muted)"
+                                  >
                                     Review
                                   </label>
                                   <textarea
+                                    id={`review-${entry.$id}`}
                                     rows={3}
                                     value={editForm.review}
                                     onChange={(e) =>
@@ -1026,7 +1041,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                         review: e.target.value,
                                       })
                                     }
-                                    className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 text-sm outline-none focus:border-(--primary)"
+                                    className="w-full rounded-lg border border-(--line) bg-(--bg-elev) px-3 py-2 text-base sm:text-sm outline-none focus:border-(--primary)"
                                     placeholder="Write your review"
                                   />
                                 </div>
@@ -1054,7 +1069,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                                   : Number(e.target.value),
                                             });
                                           }}
-                                          className="w-full rounded border border-(--line) bg-(--panel) px-2 py-1 text-xs outline-none focus:border-(--primary)"
+                                          className="min-h-11 w-full rounded border border-(--line) bg-(--panel) px-2 py-1 text-base sm:text-xs outline-none focus:border-(--primary)"
                                         >
                                           <option value="">-</option>
                                           {[1, 2, 3, 4, 5].map((value) => (
@@ -1076,7 +1091,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                         initiateCancelChanges(entry.$id)
                                       }
                                       disabled={saving}
-                                      className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) disabled:opacity-60"
+                                      className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) hover:bg-(--bg-elev) disabled:opacity-60"
                                     >
                                       Cancel
                                     </button>
@@ -1084,7 +1099,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                                       type="button"
                                       onClick={() => initiateUpdate(entry)}
                                       disabled={saving}
-                                      className="rounded-lg bg-(--primary) px-4 py-2 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+                                      className="min-h-11 rounded-lg bg-(--primary) px-4 py-2 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
                                     >
                                       {saving ? "Updating" : "Update"}
                                     </button>
@@ -1105,7 +1120,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                   type="button"
                   onClick={() => setFeedbackPage((p) => Math.max(1, p - 1))}
                   disabled={feedbackPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -1118,7 +1133,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                     setFeedbackPage((p) => Math.min(totalFeedbackPages, p + 1))
                   }
                   disabled={feedbackPage >= totalFeedbackPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -1137,8 +1152,9 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
               {userPolls.length} {userPolls.length === 1 ? "poll" : "polls"}
             </span>
             <button
+              type="button"
               onClick={() => setShowCreatePollOverlay(true)}
-              className="rounded-lg bg-(--primary) px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 whitespace-nowrap"
+              className="min-h-11 rounded-lg bg-(--primary) px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 whitespace-nowrap"
             >
               Create Poll
             </button>
@@ -1149,7 +1165,8 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
         <div className="flex gap-2 mb-4 border-b border-(--border) overflow-x-auto">
           <button
             onClick={() => setPollFilter("all")}
-            className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+            aria-pressed={pollFilter === "all"}
+            className={`min-h-11 px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
               pollFilter === "all"
                 ? "border-(--primary) text-(--accent-text)"
                 : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1159,7 +1176,8 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
           </button>
           <button
             onClick={() => setPollFilter("active")}
-            className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+            aria-pressed={pollFilter === "active"}
+            className={`min-h-11 px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
               pollFilter === "active"
                 ? "border-(--primary) text-(--accent-text)"
                 : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1169,7 +1187,8 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
           </button>
           <button
             onClick={() => setPollFilter("ended")}
-            className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
+            aria-pressed={pollFilter === "ended"}
+            className={`min-h-11 px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
               pollFilter === "ended"
                 ? "border-(--primary) text-(--accent-text)"
                 : "border-transparent text-(--muted) hover:text-(--text)"
@@ -1179,7 +1198,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
           </button>
         </div>
 
-        {loadingPolls ? (
+        {loading || loadingPolls ? (
           <DashboardListSkeleton rows={3} />
         ) : userPolls.length === 0 ? (
           <p className="rounded-lg border border-(--line) bg-(--panel) px-3 py-3 text-sm text-(--muted)">
@@ -1197,7 +1216,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                   type="button"
                   onClick={() => setUserPollPage((p) => Math.max(1, p - 1))}
                   disabled={userPollPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -1210,7 +1229,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                     setUserPollPage((p) => Math.min(totalUserPollPages, p + 1))
                   }
                   disabled={userPollPage >= totalUserPollPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -1282,7 +1301,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                               poll,
                             )
                           }
-                          className={`px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center justify-center gap-2 flex-1 sm:flex-initial ${
+                          className={`min-h-11 px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center justify-center gap-2 flex-1 sm:flex-initial ${
                             poll.isActive
                               ? "bg-(--success-light) text-(--success) hover:bg-(--success-lighter)"
                               : "bg-(--secondary) text-(--text) hover:opacity-80"
@@ -1299,7 +1318,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
 
                         <button
                           onClick={() => handleEditPoll(poll)}
-                          className="px-3 py-1.5 rounded text-xs font-medium transition-colors bg-(--info-light) text-(--info) hover:bg-(--info-lighter) flex items-center justify-center gap-2 flex-1 sm:flex-initial"
+                          className="min-h-11 px-3 py-1.5 rounded text-xs font-medium transition-colors bg-(--info-light) text-(--info) hover:bg-(--info-lighter) flex items-center justify-center gap-2 flex-1 sm:flex-initial"
                           title="Edit poll"
                         >
                           <FontAwesomeIcon icon={faEdit} />
@@ -1308,7 +1327,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
 
                         <button
                           onClick={() => handleConfirmDeletePoll(poll)}
-                          className="px-3 py-1.5 rounded text-xs font-medium transition-colors bg-(--danger-light) text-(--danger) hover:bg-(--danger-lighter) flex items-center justify-center gap-2 flex-1 sm:flex-initial"
+                          className="min-h-11 px-3 py-1.5 rounded text-xs font-medium transition-colors bg-(--danger-light) text-(--danger) hover:bg-(--danger-lighter) flex items-center justify-center gap-2 flex-1 sm:flex-initial"
                           title="Delete poll"
                         >
                           <FontAwesomeIcon icon={faTrash} />
@@ -1324,7 +1343,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                   type="button"
                   onClick={() => setUserPollPage((p) => Math.max(1, p - 1))}
                   disabled={userPollPage <= 1}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -1337,7 +1356,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
                     setUserPollPage((p) => Math.min(totalUserPollPages, p + 1))
                   }
                   disabled={userPollPage >= totalUserPollPages}
-                  className="rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-(--line) bg-(--panel) px-4 py-2 text-xs font-medium text-(--text) disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -1351,7 +1370,7 @@ export default function UserDashboardPage({ currentUser, onLogout }) {
         <button
           type="button"
           onClick={() => setShowLogoutConfirm(true)}
-          className="rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
+          className="min-h-11 rounded-xl border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium text-(--text) hover:bg-(--bg-elev)"
         >
           Logout
         </button>

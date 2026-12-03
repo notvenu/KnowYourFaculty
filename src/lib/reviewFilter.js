@@ -12,6 +12,7 @@ import {
 
 /** Regex to remove emoji and other symbols (Unicode). Keeps letters, numbers, basic punctuation. */
 const EMOJI_REGEX = /\p{Extended_Pictographic}/gu;
+// eslint-disable-next-line no-control-regex -- intentionally matches control characters
 const NON_ASCII_REGEX = /[^\x00-\x7F]/;
 
 const obscenityMatcher = new RegExpMatcher({

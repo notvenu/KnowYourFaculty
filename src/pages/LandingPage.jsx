@@ -44,7 +44,7 @@ function LandingPage({ onOpenLogin }) {
       </section>
 
       {/* Trust */}
-      <section className="py-24">
+      <section className="py-24 lg:py-32">
         <div className="mx-auto grid max-w-7xl px-4 sm:px-6 gap-12 lg:grid-cols-[1fr_2fr]">
           <h2
             data-split
@@ -72,7 +72,7 @@ function LandingPage({ onOpenLogin }) {
       </section>
 
       {/* FAQ */}
-      <section className="py-24">
+      <section className="py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <h2
             data-split

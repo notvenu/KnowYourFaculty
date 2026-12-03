@@ -67,7 +67,7 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
     <Link
       to={`/faculty/${facultyEmployeeId}`}
       data-card
-      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-(--line) bg-(--bg-elev) hover:border-(--muted)"
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-(--line) bg-(--bg-elev) hover:border-(--muted)"
     >
       <div className="relative aspect-4/3 overflow-hidden bg-(--panel)">
         <img
@@ -97,8 +97,8 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
         </p>
         <p className="truncate text-sm text-(--muted)">{departmentLine}</p>
         <div className="min-h-3 flex-1" />
-        <div className="flex items-center justify-between border-t border-(--line) pt-3">
-          <span className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-3 border-t border-(--line) pt-3">
+          <span className="flex min-w-0 flex-col gap-1.5">
             <span aria-hidden="true" className="flex gap-0.5">
               {TIER_KEYS.map((key) => (
                 <span
@@ -118,7 +118,7 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
               ) : null}
             </span>
           </span>
-          <span className="font-mono text-xs tabular-nums text-(--muted)">
+          <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-(--muted)">
             {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
           </span>
         </div>

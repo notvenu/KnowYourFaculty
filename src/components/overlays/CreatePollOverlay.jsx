@@ -317,7 +317,7 @@ export default function CreatePollOverlay({
         </h2>
 
         {error && (
-          <div className="mb-4 p-3 bg-(--danger-light) border border-(--danger) rounded-lg text-(--danger) text-sm">
+          <div role="alert" className="mb-4 p-3 bg-(--danger-light) border border-(--danger) rounded-(--radius) text-(--danger) text-sm">
             {error}
           </div>
         )}
@@ -325,7 +325,7 @@ export default function CreatePollOverlay({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Faculty Selection - Required, disabled in edit mode */}
           <div className="faculty-search-container">
-            <label className="block text-sm font-medium text-(--text) mb-2">
+            <label htmlFor="poll-faculty-search" className="block text-sm font-medium text-(--text) mb-2">
               Select Faculty *
             </label>
             <div className="relative">
@@ -335,6 +335,7 @@ export default function CreatePollOverlay({
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-(--muted)"
                 />
                 <input
+                  id="poll-faculty-search"
                   type="text"
                   value={facultySearch}
                   onChange={(e) => {
@@ -343,7 +344,7 @@ export default function CreatePollOverlay({
                   }}
                   onFocus={() => !editMode && setShowFacultyDropdown(true)}
                   placeholder="Search faculty by name or department..."
-                  className="w-full pl-10 pr-10 py-2 border border-(--border) rounded-lg bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-11 w-full pl-10 pr-10 py-2 border border-(--border) rounded-(--radius) bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed"
                   required={!selectedFaculty}
                   disabled={editMode}
                 />
@@ -355,7 +356,8 @@ export default function CreatePollOverlay({
                       setFacultySearch("");
                       setCreateForm({ ...createForm, facultyId: "" });
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-(--muted) hover:text-(--text)"
+                    className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-(--muted) hover:text-(--text)"
+                    aria-label="Clear faculty"
                   >
                     <FontAwesomeIcon icon={faTimes} />
                   </button>
@@ -415,7 +417,7 @@ export default function CreatePollOverlay({
 
           {/* Course Selection - Optional */}
           <div className="course-search-container">
-            <label className="block text-sm font-medium text-(--text) mb-2">
+            <label htmlFor="poll-course-search" className="block text-sm font-medium text-(--text) mb-2">
               Select Course (Optional)
             </label>
             <div className="relative">
@@ -425,6 +427,7 @@ export default function CreatePollOverlay({
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-(--muted)"
                 />
                 <input
+                  id="poll-course-search"
                   type="text"
                   value={courseSearch}
                   onChange={(e) => {
@@ -433,7 +436,7 @@ export default function CreatePollOverlay({
                   }}
                   onFocus={() => setShowCourseDropdown(true)}
                   placeholder="Search course by code or name..."
-                  className="w-full pl-10 pr-10 py-2 border border-(--border) rounded-lg bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-11 w-full pl-10 pr-10 py-2 border border-(--border) rounded-(--radius) bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 {selectedCourse && (
                   <button
@@ -447,7 +450,8 @@ export default function CreatePollOverlay({
                         courseType: "",
                       });
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-(--muted) hover:text-(--text)"
+                    className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-(--muted) hover:text-(--text)"
+                    aria-label="Clear course"
                   >
                     <FontAwesomeIcon icon={faTimes} />
                   </button>
@@ -512,10 +516,11 @@ export default function CreatePollOverlay({
           {/* Course Type - Only show if course is selected */}
           {(selectedCourse || createForm.courseId) && (
             <div>
-              <label className="block text-sm font-medium text-(--text) mb-2">
+              <label htmlFor="poll-course-type" className="block text-sm font-medium text-(--text) mb-2">
                 Course Type (Optional)
               </label>
               <select
+                id="poll-course-type"
                 value={createForm.courseType}
                 onChange={(e) =>
                   setCreateForm({
@@ -523,7 +528,7 @@ export default function CreatePollOverlay({
                     courseType: e.target.value,
                   })
                 }
-                className="w-full px-4 py-2 border border-(--border) rounded-lg bg-(--bg-elev) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
+                className="min-h-11 w-full px-4 py-2 border border-(--border) rounded-(--radius) bg-(--bg-elev) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
               >
                 <option value="" className="bg-(--bg-elev) text-(--text)">
                   -- Select Type --
@@ -547,8 +552,8 @@ export default function CreatePollOverlay({
               <label className="block text-sm font-medium text-(--text) mb-2">
                 Poll Type *
               </label>
-              <div className="flex gap-4">
-                <label className="flex items-center gap-2 cursor-pointer">
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <label className="flex min-h-11 items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     value={3}
@@ -565,7 +570,7 @@ export default function CreatePollOverlay({
                     3 Options (Rod, Moderate, Loose)
                   </span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex min-h-11 items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     value={5}
@@ -588,10 +593,11 @@ export default function CreatePollOverlay({
 
           {/* Poll Start Time */}
           <div>
-            <label className="block text-sm font-medium text-(--text) mb-2">
+            <label htmlFor="poll-start-time" className="block text-sm font-medium text-(--text) mb-2">
               Start Time (Optional)
             </label>
             <input
+              id="poll-start-time"
               type="datetime-local"
               value={createForm.pollStartTime}
               onChange={(e) =>
@@ -600,7 +606,7 @@ export default function CreatePollOverlay({
                   pollStartTime: e.target.value,
                 })
               }
-              className="w-full px-4 py-2 border border-(--border) rounded-lg bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
+              className="min-h-11 w-full px-4 py-2 border border-(--border) rounded-(--radius) bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
             />
             <p className="mt-1 text-xs text-(--muted)">
               Time is in your local timezone
@@ -609,10 +615,11 @@ export default function CreatePollOverlay({
 
           {/* Poll End Time */}
           <div>
-            <label className="block text-sm font-medium text-(--text) mb-2">
+            <label htmlFor="poll-end-time" className="block text-sm font-medium text-(--text) mb-2">
               End Time *
             </label>
             <input
+              id="poll-end-time"
               type="datetime-local"
               value={createForm.pollEndTime}
               onChange={(e) =>
@@ -622,7 +629,7 @@ export default function CreatePollOverlay({
                 })
               }
               required
-              className="w-full px-4 py-2 border border-(--border) rounded-lg bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
+              className="min-h-11 w-full px-4 py-2 border border-(--border) rounded-(--radius) bg-(--background) text-(--text) focus:outline-none focus:ring-2 focus:ring-(--primary)"
             />
             <p className="mt-1 text-xs text-(--muted)">
               Time is in your local timezone
@@ -634,7 +641,7 @@ export default function CreatePollOverlay({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-6 py-3 bg-(--primary) text-white rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-6 py-3 bg-(--primary) text-white rounded-(--radius) font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Saving..." : editMode ? "Update Poll" : "Create Poll"}
             </button>
@@ -642,7 +649,7 @@ export default function CreatePollOverlay({
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="px-6 py-3 border border-(--border) rounded-lg font-medium text-(--text) hover:bg-(--secondary) transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-3 border border-(--border) rounded-(--radius) font-medium text-(--text) hover:bg-(--secondary) transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </button>

@@ -46,7 +46,7 @@ function ContactPage() {
   ];
 
   return (
-    <div className="animate-fadeIn w-full max-w-4xl mx-auto px-4 py-8">
+    <div className="animate-fadeIn w-full">
       {currentUser && (
         <>
           {/* Contact Section */}
@@ -55,7 +55,7 @@ function ContactPage() {
               Contact
             </h1>
             <p className="text-base text-(--muted) mb-8">
-              Questions or suggestions? Reach out on any of these channels
+              Questions or suggestions? Reach out on any of these channels.
             </p>
 
             {/* Contact Grid */}
@@ -66,13 +66,13 @@ function ContactPage() {
                   href={channel.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-xl border border-(--line) bg-(--bg-elev) hover:border-(--muted) transition-colors"
+                  className="flex items-center gap-4 p-4 rounded-2xl border border-(--line) bg-(--bg-elev) hover:border-(--muted) transition-colors"
                 >
                   <FontAwesomeIcon
                     icon={channel.icon}
                     className={`h-5 w-5 shrink-0 ${channel.iconColor}`}
                   />
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 break-words">
                     <p className="font-medium text-(--text)">
                       {channel.title}
                     </p>
@@ -92,7 +92,7 @@ function ContactPage() {
       {/* Contribute Section */}
       <div>
         {currentUser ? (
-          <h2 className="text-3xl font-medium text-(--text) mb-4">
+          <h2 className="text-xl font-medium text-(--text) mb-4">
             Contribute on GitHub
           </h2>
         ) : (
@@ -110,13 +110,13 @@ function ContactPage() {
             href="https://github.com/notvenu/KnowYourFaculty/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start gap-4 rounded-xl border border-(--line) bg-(--bg-elev) p-6 transition-colors hover:border-(--muted)"
+            className="flex items-start gap-4 rounded-2xl border border-(--line) bg-(--bg-elev) p-6 transition-colors hover:border-(--muted)"
           >
             <FontAwesomeIcon
               icon={faGithub}
               className="text-2xl text-(--muted) mt-1 shrink-0"
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1 break-words">
               <p className="font-medium text-(--text)">
                 Report an issue
               </p>
@@ -130,13 +130,13 @@ function ContactPage() {
             href="https://github.com/notvenu/KnowYourFaculty/pulls"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start gap-4 rounded-xl border border-(--line) bg-(--bg-elev) p-6 transition-colors hover:border-(--muted)"
+            className="flex items-start gap-4 rounded-2xl border border-(--line) bg-(--bg-elev) p-6 transition-colors hover:border-(--muted)"
           >
             <FontAwesomeIcon
               icon={faGithub}
               className="text-2xl text-(--muted) mt-1 shrink-0"
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1 break-words">
               <p className="font-medium text-(--text)">
                 Submit a pull request
               </p>

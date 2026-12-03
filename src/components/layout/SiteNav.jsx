@@ -21,14 +21,14 @@ import ConfirmOverlay from "../overlays/ConfirmOverlay.jsx";
 const COURSE_SELECTOR_URL = "https://slotify-vitap.vercel.app/course-selector";
 
 const navClass = ({ isActive }) =>
-  `nav-draw rounded-lg px-3 py-2 text-sm font-medium ${
+  `nav-draw whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
     isActive
       ? "bg-(--panel) text-(--text)"
       : "text-(--muted) hover:bg-(--panel) hover:text-(--text)"
   }`;
 
 const mobileNavClass = ({ isActive }) =>
-  `block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+  `block rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
     isActive
       ? "bg-(--panel) text-(--text)"
       : "text-(--secondary-text) hover:bg-(--panel) hover:text-(--text)"
@@ -36,11 +36,12 @@ const mobileNavClass = ({ isActive }) =>
 
 const iconClass = "h-4 w-4 text-(--muted)";
 const popoverClass =
-  "absolute right-0 z-50 mt-2 origin-top-right overflow-hidden rounded-xl border border-(--line) bg-(--bg-elev) shadow-(--shadow-pop) transition-[opacity,transform] duration-200 ease-(--ease-out-soft)";
+  "absolute right-0 z-50 mt-2 origin-top-right overflow-hidden rounded-xl border border-(--line) bg-(--bg-elev) shadow-(--shadow-pop) transition-[opacity,transform,visibility] duration-200 ease-(--ease-out-soft)";
+// invisible keeps closed menus out of the tab order.
 const popoverState = (open) =>
   open
-    ? "pointer-events-auto translate-y-0 opacity-100"
-    : "pointer-events-none -translate-y-1 opacity-0";
+    ? "pointer-events-auto visible translate-y-0 opacity-100"
+    : "pointer-events-none invisible -translate-y-1 opacity-0";
 
 export default function SiteNav({
   currentUser,
@@ -112,12 +113,15 @@ export default function SiteNav({
     <>
       <header className="glass-panel sticky top-0 z-40 border-b border-(--line)">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="text-lg font-medium text-(--text)">
+          <Link
+            to="/"
+            className="min-w-0 truncate text-lg font-medium text-(--text)"
+          >
             KnowYourFaculty
           </Link>
 
-          <div className="flex items-center gap-2">
-            <nav className="hidden items-center gap-1 lg:flex">
+          <div className="flex shrink-0 items-center gap-2">
+            <nav className="hidden items-center gap-1 xl:flex">
               <NavLink to="/" className={navClass} end>
                 Home
               </NavLink>
@@ -153,7 +157,7 @@ export default function SiteNav({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg text-(--muted) hover:bg-(--panel) hover:text-(--text)"
+              className="relative flex h-11 w-11 items-center justify-center rounded-lg text-(--muted) hover:bg-(--panel) hover:text-(--text)"
               title={themeLabel}
               aria-label={themeLabel}
             >
@@ -176,12 +180,13 @@ export default function SiteNav({
                 <button
                   type="button"
                   onClick={() => setShowDropdown(!showDropdown)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium text-(--text) transition-colors ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-lg border text-sm font-medium text-(--text) transition-colors ${
                     showDropdown || isDashboardPage
                       ? "border-(--muted) bg-(--panel)"
                       : "border-(--line) bg-(--bg-elev) hover:bg-(--panel)"
                   }`}
                   aria-label="User menu"
+                  aria-expanded={showDropdown}
                 >
                   {getInitial()}
                 </button>
@@ -197,7 +202,7 @@ export default function SiteNav({
                     <Link
                       to="/dashboard"
                       onClick={() => setShowDropdown(false)}
-                      className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-(--text) hover:bg-(--panel)"
+                      className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-(--text) hover:bg-(--panel)"
                     >
                       <FontAwesomeIcon icon={faUser} className={iconClass} />
                       My profile
@@ -208,7 +213,7 @@ export default function SiteNav({
                         setShowDropdown(false);
                         setShowLogoutConfirm(true);
                       }}
-                      className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-(--danger) hover:bg-(--danger-light)"
+                      className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-(--danger) hover:bg-(--danger-light)"
                     >
                       <FontAwesomeIcon icon={faSignOutAlt} className="h-4 w-4" />
                       Log out
@@ -223,18 +228,18 @@ export default function SiteNav({
                   closeMobile();
                   onOpenLoginOverlay();
                 }}
-                className="btn-slide hidden h-9 items-center rounded-lg bg-(--primary) px-4 text-sm font-medium text-white sm:inline-flex"
+                className="btn-slide hidden h-11 items-center rounded-lg bg-(--primary) px-4 text-sm font-medium text-white sm:inline-flex"
                 style={{ "--fill": "color-mix(in srgb, var(--primary), #000 35%)" }}
               >
                 Sign in
               </button>
             )}
 
-            <div className="relative lg:hidden" ref={mobileMenuRef}>
+            <div className="relative xl:hidden" ref={mobileMenuRef}>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                className={`flex h-9 w-9 items-center justify-center rounded-lg text-(--text) transition-colors ${
+                className={`flex h-11 w-11 items-center justify-center rounded-lg text-(--text) transition-colors ${
                   isMobileMenuOpen ? "bg-(--panel)" : "hover:bg-(--panel)"
                 }`}
                 aria-label="Toggle navigation menu"
@@ -288,7 +293,7 @@ export default function SiteNav({
                         closeMobile();
                         onOpenLoginOverlay();
                       }}
-                      className="h-10 w-full rounded-lg bg-(--primary) text-sm font-medium text-white hover:opacity-90"
+                      className="h-11 w-full rounded-lg bg-(--primary) text-sm font-medium text-white hover:opacity-90"
                     >
                       Sign in
                     </button>
@@ -306,7 +311,7 @@ export default function SiteNav({
                           closeMobile();
                           setShowLogoutConfirm(true);
                         }}
-                        className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-(--danger) hover:bg-(--danger-light)"
+                        className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-(--danger) hover:bg-(--danger-light)"
                       >
                         <FontAwesomeIcon icon={faSignOutAlt} className="h-4 w-4" />
                         Log out

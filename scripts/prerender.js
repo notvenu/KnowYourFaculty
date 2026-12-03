@@ -196,7 +196,7 @@ function faqHtml(list) {
 
 function homeBody({ faculty, departments, totalRatings }) {
   return `<h1>Know how your VIT-AP professors teach before you register</h1>
-<p>KnowYourFaculty is a free student platform with anonymous ratings and reviews from VIT-AP students, split into theory, lab and ECS. See who is strict about attendance and who marks fairly before you pick a course.</p>
+<p>KnowYourFaculty is a free student platform and VIT-AP (VITAP) faculty ranker with anonymous ratings and reviews from VIT Amaravati students, split into theory, lab and ECS. See who is strict about attendance and who marks fairly before you pick a course.</p>
 <p>${faculty.length ? `${faculty.length} faculty profiles and ${totalRatings} student ratings across ${departments.length} departments.` : ""}</p>
 <p>${link("/faculty", "Browse all faculty")} ${link("/rankings", "See faculty rankings")} ${link("/about", "How the ratings work")}</p>
 <h2>What you get on every faculty page</h2>
@@ -231,14 +231,18 @@ function departmentBody(dept, { departments, summaries }) {
 <p>${link("/faculty", "All VIT-AP faculty")}</p>`;
 }
 
-function rankingBody({ faculty, summaries }) {
-  const ranked = faculty
+function rankFaculty({ faculty, summaries }) {
+  return faculty
     .map((f) => ({ f, s: summaries.get(String(f.employeeId)) }))
     .filter(({ s }) => s?.totalRatings && Number.isFinite(s.overallAverage))
     .sort((a, b) => b.s.overallAverage - a.s.overallAverage || b.s.totalRatings - a.s.totalRatings)
     .slice(0, 50);
-  return `<h1>VIT-AP faculty rankings</h1>
-<p>VIT-AP professors ranked by overall anonymous student rating, highest first. Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Filter by department, designation, course and theory, lab or ECS on the live page.</p>
+}
+
+function rankingBody(ctx) {
+  const ranked = rankFaculty(ctx);
+  return `<h1>VIT-AP faculty ranker: professor rankings by student rating</h1>
+<p>The VIT-AP (VITAP) faculty ranker lists professors by overall anonymous student rating, highest first. Scores run from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Filter by department, designation, course and theory, lab or ECS on the live page.</p>
 <ol>${ranked
     .map(
       ({ f, s }) =>
@@ -314,6 +318,8 @@ const sitemap = [];
 const addUrl = (loc, lastmod) => sitemap.push({ loc: `${SITE_URL}${loc}`, lastmod });
 const newest = [...lastActivity.values()].sort().pop();
 
+const ranked = rankFaculty(ctx).map(({ f }) => ({ name: f.name, path: seo.facultyPath(f) }));
+
 const staticPages = [
   ["/", homeBody(ctx), newest],
   ["/faculty", directoryBody(ctx), newest],
@@ -325,7 +331,7 @@ const staticPages = [
   ["/polls", `<h1>Student polls</h1><p>Vote and view VIT-AP student polls about faculty strictness and course difficulty. Sign in with a VIT-AP account to take part.</p>`],
 ];
 for (const [route, body, lastmod] of staticPages) {
-  const data = seo.getStaticSeo(route, { faculty });
+  const data = seo.getStaticSeo(route, { faculty, ranked });
   await writeRoute(route, renderPage(data, body));
   if (!data.noindex) addUrl(route, lastmod);
 }
@@ -368,7 +374,7 @@ await writeFile(path.join(DIST, "sitemap.xml"), xml);
 
 const llms = `# KnowYourFaculty
 
-> KnowYourFaculty is a free, student-run website where VIT-AP students rate and review their professors anonymously. Ratings are split into theory, lab and ECS and scored from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Anyone can read ratings without signing in; only verified VIT-AP students can post.
+> KnowYourFaculty (also searched as VIT-AP faculty ranker, VITAP faculty rating or VIT AP professor reviews) is a free, student-run website where VIT-AP students rate and review their professors anonymously. It is not affiliated with VIT-AP University. Ratings are split into theory, lab and ECS and scored from 1 (Rod-God, the strictest) to 5 (Loose-God, the most lenient). Anyone can read ratings without signing in; only verified VIT-AP students can post.
 
 ## Key pages
 - [Faculty directory](${SITE_URL}/faculty): every VIT-AP professor with their student ratings

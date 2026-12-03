@@ -38,3 +38,9 @@ supabase/*
 supabase/sql/*
 !supabase/sql/security_hardening.sql
 supabase/.temp/
+
+# Tooling output
+.playwright-mcp/
+.claude/
+graphify-out/
+coverage

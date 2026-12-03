@@ -28,4 +28,17 @@ export default defineConfig([
       "unused-expressions": "off",
     },
   },
+  {
+    files: [
+      "src/main.js",
+      "src/lib/scraper/**/*.js",
+      "src/lib/firebase/{adminRepo,facultyRepo,storageRepo}.js",
+      "src/lib/**/server.js",
+      "src/config/server.js",
+      "scripts/**/*.js",
+    ],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ]);
