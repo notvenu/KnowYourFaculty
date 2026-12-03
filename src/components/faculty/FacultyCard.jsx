@@ -71,7 +71,7 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
       data-vt-image={sizeForCard(rawImage, PROFILE_PHOTO_WIDTH)}
       className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-(--line) bg-(--bg-elev) hover:border-(--muted)"
     >
-      <div data-vt="faculty-photo" className="relative aspect-4/3 overflow-hidden bg-(--panel)">
+      <div data-vt="faculty-photo" className="relative aspect-3/2 overflow-hidden bg-(--panel)">
         <img
           src={imageSrc}
           srcSet={imageSrcSet}
@@ -92,7 +92,7 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
           }}
         />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
         <h2 data-vt="faculty-name" className="truncate text-base font-medium leading-tight text-(--text)">
           {facultyName}
         </h2>
@@ -100,8 +100,8 @@ function FacultyCard({ faculty, overallRating, ratingCount = 0, priority = false
           {faculty.designation || "—"}
         </p>
         <p className="truncate text-sm text-(--muted)">{departmentLine}</p>
-        <div className="min-h-3 flex-1" />
-        <div className="flex items-center justify-between gap-3 border-t border-(--line) pt-3">
+        <div className="min-h-2 flex-1" />
+        <div className="flex items-center justify-between gap-3 border-t border-(--line) pt-2.5">
           <span className="flex min-w-0 flex-col gap-1.5">
             <span aria-hidden="true" className="flex gap-0.5">
               {TIER_KEYS.map((key) => (

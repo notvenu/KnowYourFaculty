@@ -56,7 +56,7 @@ function getSearchRank(name, query) {
 
 function FacultyDirectorySkeletonCards() {
   return (
-    <section className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {Array.from({ length: 10 }).map((_, index) => (
         <div
           key={`faculty-directory-skeleton-${index}`}
@@ -330,19 +330,19 @@ function FacultyDirectoryPage({ currentUser }) {
   );
 
   return (
-    <div ref={pageRef} className="space-y-8">
-      <Breadcrumbs items={[{ label: "Faculty" }]} className="-mb-4" />
+    <div ref={pageRef} className="space-y-4 sm:space-y-5">
+      <Breadcrumbs items={[{ label: "Faculty" }]} className="-mb-1" />
       <section>
         <h1
           data-split
-          className="text-[clamp(2.25rem,1.4rem+3vw,4rem)] font-normal leading-[1.05] tracking-[-0.03em] text-(--text)"
+          className="text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.02em] text-(--text)"
         >
           Find faculty
         </h1>
         <p
           data-reveal
           data-delay="0.2"
-          className="mt-3 text-sm text-(--muted) sm:text-base"
+          className="mt-1.5 text-sm text-(--muted)"
         >
           Search by name, or filter by department, course and rating
         </p>
@@ -590,34 +590,14 @@ function FacultyDirectoryPage({ currentUser }) {
       ) : (
         <p className="text-sm text-(--muted)">
           <span className="font-mono tabular-nums">{filteredFaculty.length}</span> faculty found
+          {totalPages > 1 ? (
+            <span className="font-mono tabular-nums">
+              {" "}
+              · page {currentPage} of {totalPages}
+            </span>
+          ) : null}
         </p>
       )}
-
-      {totalPages > 1 ? (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage <= 1}
-            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
-            style={{ "--fill": "var(--panel-dark)" }}
-          >
-            Previous
-          </button>
-          <span className="px-4 py-2 font-mono text-sm tabular-nums text-(--muted)">
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage >= totalPages}
-            className="min-h-11 rounded-(--radius) border border-(--line) bg-(--panel) px-4 py-2 text-sm font-medium btn-slide disabled:opacity-50"
-            style={{ "--fill": "var(--panel-dark)" }}
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
 
       {loading ? (
         <FacultyDirectorySkeletonCards />
